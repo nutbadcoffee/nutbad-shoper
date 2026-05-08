@@ -1,0 +1,16 @@
+{% macro switch(options) %}
+    {% from "@macros/switch_control.twig" import switch_control %}
+    {% from "@macros/switch_content.twig" import switch_content %}
+
+    <div
+        class="
+            switch
+            {% if options.error %}switch_error{% endif %}
+            {% if options.disabled %}switch_disabled{% endif %}
+            {{ options.classNames }}
+        "
+    >
+        {{ switch_control(options) }}
+        {{ switch_content(options) }}
+    </div>
+{% endmacro %}

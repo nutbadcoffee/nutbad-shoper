@@ -1,0 +1,72 @@
+{% macro loyalty_exchange_terms_modal(options) %}
+    {% from "@macros/modal_header.twig" import modal_header %}
+
+    {% set loyaltyProgramSettings = ObjectApi.getLoyaltyProgramSettings() %}
+
+    {% set productsForThePoints = loyaltyProgramSettings.productsForThePoints %}
+
+    <h-modal class="loyalty-exchange-terms-modal modal-wrapper_s" id="{{ options.modalName }}" hidden>
+        {{
+            modal_header(translate('Terms of redeeming points'), {
+                cssClasses: 'loyalty-exchange-terms-modal__header'
+            })
+        }}
+
+        <h-modal-body>
+            <ul class="list__content list__content_all-lines-indent-disc loyalty-exchange-terms-modal__list-content">
+                {% if productsForThePoints.exchangeDuringShopping and not productsForThePoints.exchangeMinimumBasket %}
+                    <li class="list__item color_tertiary loyalty-exchange-terms-modal__list-item">
+                        <span>
+                            {{ translate('To exchange the collected points for products, at least one product in the basket must be paid for.') }}
+                        </span>
+                    </li>
+                {% endif %}
+                {% if productsForThePoints.exchangeMinimumBasket %}
+                    <li class="list__item color_tertiary loyalty-exchange-terms-modal__list-item">
+                        <span>
+                            {{ translate('You can exchange your collected points for products only during purchases of at least %s%s%s.', [
+                                '<span class="font_semibold">',
+                                productsForThePoints.exchangeMinimumBasketValue.formatGross,
+                                '</span>'
+                            ]) }}
+                        </span>
+                    </li>
+                {% endif %}
+                {% if productsForThePoints.exchangeProductsLimit %}
+                    <li class="list__item color_tertiary loyalty-exchange-terms-modal__list-item">
+                        <span>
+                            {{
+                                translate('%sMax. number of products%s you can exchange for points in an order: %s%s%s.', [
+                                    '<span class="font_semibold">',
+                                    '</span>',
+                                    '<span class="font_semibold">',
+                                    productsForThePoints.exchangeProductsLimitValue,
+                                    '</span>'
+                                ])
+                            }}
+                        </span>
+                    </li>
+                {% endif %}
+                {% if productsForThePoints.exchangePointsLimit %}
+                    <li class="list__item color_tertiary loyalty-exchange-terms-modal__list-item">
+                        <span>
+                            {{
+                                translate('You can exchange up to %s%s pts%s at once', [
+                                    '<span class="font_semibold">',
+                                    productsForThePoints.exchangePointsLimitValue,
+                                    '</span>'
+                                ])
+                            }}
+                        </span>
+                    </li>
+                {% endif %}
+            </ul>
+        </h-modal-body>
+
+        <h-modal-footer>
+            <h-modal-close class="modal__btn btn btn_primary loyalty-exchange-terms-modal__button">
+                {{ translate('Ok') }}
+            </h-modal-close>
+        </h-modal-footer>
+    </h-modal>
+{% endmacro %}

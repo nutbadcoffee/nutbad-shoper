@@ -1,0 +1,56 @@
+{% macro product_availability(product, options) %}
+    {% from "@macros/image.twig" import image %}
+
+    {% set shopUrls = ObjectApi.getShopUrls() %}
+
+    <div class="product-availability {{ options.classNames }}">
+        <product-availability
+            product-id="{{ product.id }}"
+            variant-id="{{ product.variant.id }}"
+            {% if not product.hasOnlyDefaultVariant %}
+                has-stocks-variants
+            {% endif %}
+            class="product-availability {{ options.classNames }}"
+            lazy
+        >
+            <span slot="product-availability-description">{{ translate('Availability') }}: </span>
+            <div class="product-availability__image-and-description" slot="product-availability-image">
+                {% if product.availability.imageUrl %}
+                    {{ image({
+                        img: {
+                            src: product.availability.imageUrl,
+                            alt: "product-availability-module",
+                            title: "product-availability-module",
+                            class: "product-availability__image",
+                            loading: 'lazy'
+                        }
+                    }
+                    ) }}
+                {% endif %}
+                <strong
+                    {% if not product.availability.isAvailable %}
+                        class="product-availability__description_unavailable"
+                    {% endif %}
+                >
+                    {{ product.availability.name }}
+                </strong>
+            </div>
+        </product-availability>
+
+        {% set availabilitySchema =  product.availability.isAvailable ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock' %}
+        <script type="application/ld+json">
+            {
+                "@context": [
+                    "http://schema.org/",
+                    { "@base": "{{ shopUrls.mainPageUrl.absolute }}" }
+                ],
+                "@id": "{{ product.url.relative }}",
+                "offers": {
+                    "@id": "{{ product.url.relative }}",
+                    "@type": "Offer",
+                    "availability": "{{ availabilitySchema }}"
+                }
+            }
+        </script>
+    </div>
+{% endmacro %}

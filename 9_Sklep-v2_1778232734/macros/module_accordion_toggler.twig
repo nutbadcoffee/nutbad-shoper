@@ -1,0 +1,77 @@
+{% macro module_accordion_toggler(options) %}
+    {% from "@macros/icon.twig" import icon %}
+
+    {% set shouldDisplayHeaderUnderline = (options.noHighlight and not options.isDisabled) or not options.noHighlight %}
+
+    {% set optionsLevel = options.level ?: 'h2' %}
+
+    {% if options.title %}
+        <{{ optionsLevel }}
+            class="
+                header_{{ optionsLevel }}
+                module__header
+                {% if shouldDisplayHeaderUnderline %} header_underline {% endif %}
+                {{ options.classNames }}
+            "
+            {% for attributeName, attributeValue in options.attributes %}
+                {{ attributeName }}="{{ attributeValue }}"
+            {% endfor %}
+        >
+            <h-accordion-toggler
+                class="accordion__toggler"
+                {% if options.isDisabled %}disabled{% endif %}
+                {% for attributeName, attributeValue in options.togglerAttributes %}
+                    {{ attributeName }}="{{ attributeValue }}"
+                {% endfor %}
+            >
+                {% if options.linkUrl %}
+                        <div class="module__link-wrapper">
+                            <div class="module__header-title">
+                                <span
+                                    class="
+                                        module__header-content
+                                        {% if not options.noHighlight %} module__header_highlight {% endif %}
+                                    "
+                                >
+                                    {{ options.title }}
+                                </span>
+                            </div>
+
+                            <a href="{{ options.linkUrl }}" class="module__link link_no-underline">
+                                {{ options.linkTitle }}
+
+                                {{
+                                    icon('icon-arrow-right', {
+                                        variant: 'link',
+                                        ariaHidden: true
+                                    })
+                                }}
+                            </a>
+                    </div>
+                {% else %}
+                    <div
+                        class="
+                            module__header-title
+                            {% if not options.noHighlight %} module__header-title_highlight {% endif %}
+                        "
+                    >
+                        <span
+                            class="
+                                module__header-content
+                                {% if not options.noHighlight %} module__header_highlight {% endif %}
+                            "
+                        >
+                            {{ options.title }}
+                        </span>
+                    </div>
+                {% endif %}
+
+                {% if not options.isDisabled %}
+                    {{ icon('icon-chevron-down', {
+                        classNames: ['accordion__toggler-icon']
+                    }) }}
+                {% endif %}
+            </h-accordion-toggler>
+        </{{ optionsLevel }}>
+    {% endif %}
+{% endmacro %}

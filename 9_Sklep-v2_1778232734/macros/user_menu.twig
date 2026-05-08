@@ -1,0 +1,130 @@
+{% macro user_menu(options) %}
+    {% from "@macros/icon.twig" import icon %}
+    {% from "@macros/separator.twig" import separator %}
+
+    {% set shopUrls = ObjectApi.getShopUrls() %}
+
+    <auth-controller>
+        <login-modal-opener class="user-menu" slot="logged-out">
+            <div class="labeled-icon" aria-label="{{ translate('Log in') }}">
+                {{ icon('icon-user', {
+                    classNames: ['labeled-icon__icon'],
+                    ariaHidden: 'true'
+                }) }}
+                <div class="labeled-icon__signature link link_secondary link_no-underline" aria-hidden="true">{{ translate('Log in') }}</div>
+            </div>
+        </login-modal-opener>
+
+        {% if systemConfig.loginDisplayMode == 'sheet' %}
+            <h-sheet-opener hidden slot="logged-in" name="dropdown-account-{{ options.instanceId }}">
+                <div class="labeled-icon" aria-label="{{ translate('Account') }}">
+                    {{ icon('icon-user', {
+                        classNames: ['labeled-icon__icon'],
+                        ariaHidden: 'true'
+                    }) }}
+                    <div class="labeled-icon__signature link link_secondary link_no-underline" aria-hidden="true">{{ translate('Account') }}</div>
+                </div>
+            </h-sheet-opener>
+
+            <h-sheet
+                slot="logged-in"
+                id="dropdown-account-{{ options.instanceId }}"
+                hidden
+            >
+                <h-sheet-header>
+                    <user-info href="{{ shopUrls.userPanelUrl }}"></user-info>
+                    <h-sheet-close
+                            class="btn btn_icon"
+                            aria-label="{{ translate('Close window') }}"
+                    >
+                        <h-icon icon-name="icon-x"></h-icon>
+                    </h-sheet-close>
+                </h-sheet-header>
+
+                <h-sheet-body>
+                    <div class="basket-preview">
+                        <div class="list">
+                            <ul class="list__content list__content_unordered user-menu__list-content">
+                                <li class="list__item list__item_secondary">
+                                    <a class="user-menu__link link_secondary link_no-underline" href="{{ shopUrls.userPanelUrl }}#orders" role="menuitem">
+                                        {{ translate('Your orders') }}
+                                    </a>
+                                </li>
+                                <li class="list__item list__item_secondary">
+                                    <a class="user-menu__link link_secondary link_no-underline" href="{{ shopUrls.userPanelUrl }}#edit" role="menuitem">
+                                        {{ translate('Account settings') }}
+                                    </a>
+                                </li>
+                                <li class="list__item list__item_secondary">
+                                    <a class="user-menu__link link_secondary link_no-underline" href="{{ shopUrls.userPanelUrl }}#address" role="menuitem">
+                                        {{ translate('Your addresses') }}
+                                    </a>
+                                </li>
+
+                                <li class="list__item list__item_secondary">
+                                    <logout-btn class="user-menu__link user-menu__link_secondary link link_no-underline">
+                                        {{ translate('Log out') }}
+                                    </logout-btn>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </h-sheet-body>
+            </h-sheet>
+        {% else %}
+            <h-dropdown name="dropdown-account" direction="bottom-right" slot="logged-in" hidden>
+                <h-dropdown-toggler class="user-menu" name="dropdown-account">
+                    <div class="labeled-icon" aria-label="{{ translate('Account') }}">
+                        {{ icon('icon-user', {
+                            classNames: ['labeled-icon__icon'],
+                            ariaHidden: 'true'
+                        }) }}
+                        <div class="labeled-icon__signature link link_secondary link_no-underline" aria-hidden="true">{{ translate('Account') }}</div>
+                    </div>
+                </h-dropdown-toggler>
+
+                <h-dropdown-content class="dropdown__content_no-padding" name="dropdown-account">
+                    <div class="user-menu__close">
+                        <h-dropdown-close class="visible-xs-only pr-xs-2 pt-xs-2" name="dropdown-account" aria-label="{{ translate('Close window') }}">
+                            {{ icon('icon-x', {
+                                size: 'l'
+                            }) }}
+                        </h-dropdown-close>
+                    </div>
+
+                    {{ separator({ size: 's', variant: 'secondary', classNames:'pt-sm-2' }, ['visible-xs-only']) }}
+
+                    <user-info class="d-flex pl-xs-2 pr-xs-2" href="{{ shopUrls.userPanelUrl }}"></user-info>
+
+                    {{ separator({ size: 's', variant: 'secondary' }) }}
+
+                    <div class="list pl-xs-2 pr-xs-2 pb-xs-2">
+                        <ul class="list__content list__content_unordered user-menu__list-content">
+                            <li class="list__item list__item_secondary">
+                                <a class="user-menu__link link_secondary link_no-underline" href="{{ shopUrls.userPanelUrl }}#orders" role="menuitem">
+                                    {{ translate('Your orders') }}
+                                </a>
+                            </li>
+                            <li class="list__item list__item_secondary">
+                                <a class="user-menu__link link_secondary link_no-underline" href="{{ shopUrls.userPanelUrl }}#edit" role="menuitem">
+                                    {{ translate('Account settings') }}
+                                </a>
+                            </li>
+                            <li class="list__item list__item_secondary">
+                                <a class="user-menu__link link_secondary link_no-underline" href="{{ shopUrls.userPanelUrl }}#address" role="menuitem">
+                                    {{ translate('Your addresses') }}
+                                </a>
+                            </li>
+
+                            <li class="list__item list__item_secondary">
+                                <logout-btn class="user-menu__link user-menu__link_secondary link link_no-underline">
+                                    {{ translate('Log out') }}
+                                </logout-btn>
+                            </li>
+                        </ul>
+                    </div>
+                </h-dropdown-content>
+            </h-dropdown>
+        {% endif %}
+    </auth-controller>
+{% endmacro %}

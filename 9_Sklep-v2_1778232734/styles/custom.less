@@ -1,0 +1,77 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Climate+Crisis&display=swap');
+
+body,
+p,
+span,
+a,
+li,
+button,
+input,
+textarea,
+select,
+label {
+  font-family: 'Outfit', sans-serif !important;
+}
+
+
+.nb-test, 
+.nb-test * {
+  font-family: "Climate Crisis", cursive !important;
+  font-weight: 400 !important;
+  font-style: normal !important;
+}
+
+html, body {
+  overflow-x: hidden;
+  width: 100%;
+  max-width: 100%;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+img, video, svg, canvas {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+body [class*="hero"],
+body [class*="banner"],
+body [class*="slider"],
+body [class*="rwd"],
+body .main-page,
+body .main-page > *,
+body .main-page section {
+  max-width: 100%;
+}
+
+.nb-home-hero-photo{
+  background-image:url("https://nutbadcoffee.pl/upload/hero_młynek.png");
+  background-repeat:no-repeat;
+  background-position:center -20px;
+  background-size:cover;
+  min-height:650px;
+}
+
+.nb-mobile-hero-photo{
+  background-image:url("https://nutbadcoffee.pl/upload/hero_mobile.png");
+  background-repeat:no-repeat;
+  background-position:center top;
+  background-size:cover;
+}
+
+/* Zmiana tła dla głównego paska menu oraz podmenu (globalnie) */
+.menu__list_root,
+.menu_with-sidebar .menu__level_2,
+.menu .menu-content__container,
+.menu__submenu-list_level-rest {
+    background-color: #ff5f00 !important; /* Tu klient wpisuje swój kolor */
+    background-image: none !important;    /* Wyłącza ewentualne gradienty z szablonu */
+}
+
+/* Zmiana koloru napisów w menu na biały (opcjonalnie) */
+.menu__list-link span {
+    color: #ffffff !important;
+}

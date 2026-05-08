@@ -1,0 +1,31 @@
+{% macro file_picker(options) %}
+    <h-file-picker
+        {% if options.required %}required{% endif %}
+        {% if options.disabled %}disabled{% endif %}
+        {% if options.error %}error{% endif %}
+        class="file-picker"
+
+        control-id="{{ options.id }}"
+        control-name="{{ options.name }}"
+
+        {% if options.labelText is defined %}
+            label-text="{{ options.labelText }}"
+        {% endif %}
+
+        {% if options.labelIconName is defined %}
+            label-icon-name="{{ options.labelIconName }}"
+        {%  endif %}
+
+        {% if options.removeButtonText is defined %}
+            remove-button-text="{{ options.removeButtonText }}"
+        {% endif %}
+
+        {% if options.removeButtonIconName is defined %}
+            remove-button-icon-name="{{ options.removeButtonIconName }}"
+        {%  endif %}
+
+        {% if options.fileFormats is defined %}
+            accept="{{ options.fileFormats }}"
+        {%  endif %}
+    ></h-file-picker>
+{% endmacro %}

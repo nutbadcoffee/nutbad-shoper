@@ -1,0 +1,10 @@
+{% macro menu_link(options) %}
+    <a
+        class="js__menu-item js__item-to-aggregate {% if options.classList %}{{ options.classList|join(' ') }}{% endif %}"
+        href="{{ options.link.url }}"
+        title="{{ options.link.title }}"
+        {% if options.link.isPopup %} target="_blank" rel="noopener" {% endif %}
+    >
+            <span>{{ options.link.title }}</span>
+    </a>
+{% endmacro %}

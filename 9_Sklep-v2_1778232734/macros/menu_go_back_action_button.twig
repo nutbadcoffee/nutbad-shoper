@@ -1,0 +1,20 @@
+{% macro menu_go_back_action_button(options) %}
+    {% from "@macros/icon.twig" import icon %}
+
+    <s-menu-action-button
+        action="goBack"
+        actionButtonId="{{ options.actionButtonId }}"
+        class="js__menu-go-back-button menu-action-button menu-action-button_go-back {% if options.classList %}{{ options.classList|join(' ') }}{% endif %}">
+            {{ icon('icon-chevron-left', {
+                classNames: ['menu-action-button__icon', 'menu-action-button__icon_left']
+            }) }}
+
+            <p>
+                {% if options.shortDescription %}
+                    {{ translate('Back') }}
+                {% else %}
+                    {{ translate('Back to') }}: <s-menu-previous-content-name></s-menu-previous-content-name>
+                {% endif %}
+            </p>
+    </s-menu-action-button>
+{% endmacro %}

@@ -1,0 +1,18 @@
+{% macro control_checkbox(options) %}
+    {% from "@macros/checkbox.twig" import checkbox %}
+
+    <control-connector
+        class="control {% if options.noMargin %} control_no-margin {% endif %}"
+        {% if options.hidden %} hidden {% endif %}
+    >
+        <h-control>
+            <h-control-content class="control">
+                <h-control-element class="control__element">
+                    {{ checkbox(options) }}
+                </h-control-element>
+
+                <control-errors></control-errors>
+            </h-control-content>
+        </h-control>
+    </control-connector>
+{% endmacro %}

@@ -1,0 +1,44 @@
+{% macro checkbox_variant_option(options) %}
+    {% from "@macros/checkbox.twig" import checkbox %}
+    {% from "@macros/variant_option_label.twig" import variant_option_label %}
+
+    {% set variantOption = options.option %}
+
+    {% set controlName = options.name ?: "option_#{ variantOption.id }" %}
+    {% set controlId = options.id ?: "option-#{ variantOption.id }" %}
+
+    <checkbox-variant-option
+        order="{{ variantOption.order }}"
+        option-id="{{ variantOption.id }}"
+        option-name="{{ controlName }}"
+        {% if variantOption.isRequired %}required="true"{% endif %}
+        validation-name-label="{{ variantOption.name }}"
+        type="checkbox"
+        class="control">
+            <div class="control__content">
+                <div class="control__element">
+                    {{ checkbox({
+                        name: controlName,
+                        id: controlId,
+                        value: 1,
+                        required: variantOption.isRequired,
+                        label: {
+                            content: variant_option_label({
+                                id: controlId,
+                                name: variantOption.name,
+                                isRequired: variantOption.isRequired,
+                                formatPriceModification: options.hasPriceModification ? options.formatPriceModification : null
+                            }),
+                            isElement: true
+                        },
+                        dataAttributes: {
+                            'yes': translate('Yes'),
+                            'no': translate('No')
+                        }
+                    }) }}
+                </div>
+            </div>
+
+            <control-errors></control-errors>
+    </checkbox-variant-option>
+{% endmacro %}

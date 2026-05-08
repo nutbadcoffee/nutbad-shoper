@@ -1,0 +1,145 @@
+{% macro product_actions(options) %}
+    {% from "@macros/icon.twig" import icon %}
+    {% from "@macros/add_to_favourites_button.twig" import add_to_favourites_button %}
+
+    {% set product = ObjectApi.getProduct(options.productId) %}
+    {% set globalPricesSettings = ObjectApi.getProductPricesSettings() %}
+    {% set notificationSettings = ObjectApi.getNotificationSettings() %}
+    {% set basketSettings = ObjectApi.getBasketSettings() %}
+    {% set moduleInstanceId = 'product-actions-' ~ options.instanceId %}
+    {% set shopUrls = ObjectApi.getShopUrls() %}
+    {% set inpostPayWidgetSettings = ObjectApi.getInpostPayWidgetSettings() %}
+
+    {% set shouldShowBuyActionButtonToUnregistered = basketSettings.isBuyingEnabled and globalPricesSettings.showPricesToUnregistered %}
+
+    {% set buyActionButton %}
+        {% if product.isBundle and product.bundle.hasItemWithNotStockOption %}
+            <h-scroll-to
+                    class="btn btn_special product-actions__setup-bundle"
+                    to="product-bundles"
+            >
+                {{ translate('Set up bundle') }}
+            </h-scroll-to>
+        {% else %}
+            {% set productIsNotAvailableWithNotificationsEnabled = notificationSettings.getIsProductNotificationEnabled() and product.availability.isNotificationEnabled and not product.isAvailable %}
+            {% set productHasOnlyDefaultVariantAndIsNotAvailable = product.hasOnlyDefaultVariant and not product.isAvailable  %}
+
+            {% if product.packageQuantity %}
+                {% set quantity = product.packageQuantity %}
+            {% else %}
+                {% set quantity = 1 %}
+            {% endif %}
+
+            <buy-button
+                    class="product-actions__buy-button"
+                    quantity="{{ quantity }}"
+                    product-id="{{ product.id }}"
+                    variant-id="{{ product.variant.id }}"
+                    is-buyable="{{ product.availability.isAvailable }}"
+                    {% if basketSettings.redirectToBasketAfterAdding %}
+                        basket-path="{{ shopUrls.basketUrl }}"
+                    {% elseif not basketSettings.showConfirmationMessage %}
+                        has-flash-message
+                    {% endif %}
+                    {% if product.options.count > 0 %}
+                        has-product-variants
+                    {% endif %}
+
+                    {% if productIsNotAvailableWithNotificationsEnabled or productHasOnlyDefaultVariantAndIsNotAvailable %}
+                        hidden
+                    {% endif %}
+
+                    lazy
+            >
+                <div class="product-actions__add-to-basket">
+                    <button type="button" class="btn btn_primary btn_full-width">{{ translate('Add to cart') }}</button>
+                </div>
+            </buy-button>
+
+            {% if inpostPayWidgetSettings.isEnabled and inpostPayWidgetSettings.showOnProductPage %}
+                    {% if inpostPayWidgetSettings.merchantClientId %}
+                        {% if ObjectApi.getFeatureFlag("dev_inpost_pay_button").isEnabled %}
+                            <inpost-pay-button
+                                binding-place="PRODUCT_CARD"
+                                data-product-id="{{ product.id }}"
+                                lazy
+                            ></inpost-pay-button>
+                        {% else %}
+                            <inpost-izi-button
+                                data-v2
+                                data-product-id="{{ product.id }}"
+                                variation="
+                                    {% if inpostPayWidgetSettings.buttonVariant == 'secondary' %}secondary {% else %}primary {% endif %}
+                                    {% if inpostPayWidgetSettings.isDarkMode %}dark {% endif %} {{ inpostPayWidgetSettings.frameStyle }}"
+                                binding_place="PRODUCT_CARD">
+                            </inpost-izi-button>
+                        {% endif %}
+                    {% endif %}
+            {% endif %}
+        {% endif %}
+    {% endset %}
+
+    <div class="product-actions">
+        {% if options.shouldDisplayAddToBasketButton %}
+            {% if basketSettings.isBuyingEnabled %}
+                {% if product.variant.isAvailable or not product.hasOnlyDefaultVariant %}
+                    <auth-controller class="product-actions__wrapper">
+                        <div slot="logged-in" hidden>
+                            {{ buyActionButton }}
+                        </div>
+                        <div slot="logged-out">
+                            {% if shouldShowBuyActionButtonToUnregistered %}
+                                {{ buyActionButton }}
+                            {% else %}
+                                <span class="btn btn_full-width btn_primary-disabled">
+                                {{ translate('Add to cart') }}
+                            </span>
+                            {% endif %}
+                        </div>
+                    </auth-controller>
+                {% elseif not notificationSettings.getIsProductNotificationEnabled() or not product.availability.isNotificationEnabled %}
+                    <span class="btn btn_full-width btn_special btn_special-disabled">
+                    {{ translate('Unavailable') }}
+                </span>
+                {% endif %}
+
+                {% if notificationSettings.getIsProductNotificationEnabled() %}
+                    <availability-notifier-btn
+                            product-name="{{ product.name }}"
+                            product-image="{{ product.featuredImage.webpThumbnailUrl(120, 120) }}"
+                            product-id="{{ product.id }}"
+                            product-variant-id="{{ product.variant.id }}"
+                            {% if not product.availability.isNotificationEnabled or product.isAvailable %}
+                                hidden
+                            {% endif %}
+                            class="product-actions__availability-notifier-btn">
+                        <button class="btn btn_secondary btn_full-width" slot="subscribe">
+                            {{ icon('icon-bell', {
+                                classNames: ['btn__icon', 'btn__icon_left'],
+                                ariaHidden: 'true'
+                            }) }}
+                            {{ translate('Notify me when available') }}
+                        </button>
+                        <button class="btn btn_outline btn_full-width" slot="unsubscribe" hidden>
+                            {{ icon('icon-bell-off', {
+                                classNames: ['btn__icon', 'btn__icon_left'],
+                                ariaHidden: 'true'
+                            }) }}
+                            {{ translate('Opt out of notifications') }}
+                        </button>
+                    </availability-notifier-btn>
+                {% endif %}
+            {% else %}
+                <span class="btn btn_full-width btn_special btn_special-disabled">
+                {{ translate('Cart disabled') }}
+            </span>
+            {% endif %}
+        {% endif %}
+
+        {% if options.shouldDisplayAddToFavouritesIcon %}
+            <div class="product-actions__add-to-favorites">
+                {{ add_to_favourites_button(product, { instanceId: moduleInstanceId }) }}
+            </div>
+        {% endif %}
+    </div>
+{% endmacro %}

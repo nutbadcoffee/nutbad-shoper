@@ -1,0 +1,82 @@
+{% macro product_shipping_prices_modal(options) %}
+    {% from "@macros/modal_header.twig" import modal_header %}
+    {% from "@macros/separator.twig" import separator %}
+
+    {% set shopLanguage = ObjectApi.getShopLocale() %}
+
+    {% set defaultCountryShippingCosts = options.countryShippingCosts[0] %}
+
+    {% set shippingCostsList %}
+        <ul class="list__content">
+            {% for shippingCost in defaultCountryShippingCosts.shippingCosts %}
+                <li
+                    class="
+                        list__item
+                        product-shipping-prices-modal__shipping
+                        {{ loop.index % 2 == 0 ? 'product-shipping-prices-modal__shipping_secondary' : '' }}
+                        mb-xs-1
+                    "
+                >
+                    <div class=" product-shipping-prices-modal__shipping-details">
+                        <span class="product-shipping-prices-modal__shipping-name">
+                            {{ shippingCost.shipping.name }}
+                        </span>
+                        <span
+                            class="
+                                product-shipping-prices-modal__shipping-price
+                                {% if shippingCost.price.isZero %}
+                                    product-shipping-prices-modal__shipping-price_secondary
+                                {% endif %}
+                            "
+                        >
+                            {{ shippingCost.price.isZero ? translate('Free') : shippingCost.price.formatGross }}
+                        </span>
+                    </div>
+
+                    <p class="product-shipping-prices-modal__shipping-description mt-xs-1">
+                        {{ shippingCost.shipping.description }}
+                    </p>
+                </li>
+            {% endfor %}
+        </ul>
+    {% endset %}
+
+    <h-modal class="product-shipping-prices-modal modal-wrapper_s" id="{{ options.modalName }}" hidden>
+        {{
+            modal_header(translate('Shipping cost for the selected product'), {
+                cssClasses: 'product-shipping-prices-modal__header'
+            })
+        }}
+        
+        <h-modal-body>
+            {% if options.doesShipToMultipleCountries or options.hasMultipleVariants %}
+                <select-shipping-countries
+                    class="select-shipping-prices control"
+                    instance-id="{{ options.moduleInstanceId }}"
+                    default-country-locale="{{ shopLanguage.locale }}"
+                ></select-shipping-countries>
+            {% endif %}
+
+            {% if options.doesShipToMultipleCountries or options.hasMultipleVariants %}
+                <shipping-prices-details
+                    class="product-shipping-prices-details d-block mb-xs-2"
+                    selected-country-id="{{ defaultCountryShippingCosts.country.id }}"
+                ></shipping-prices-details>
+            {% else %}
+                {{ shippingCostsList }}
+            {% endif %}
+
+            {{ separator({ size: 'xs' }) }}
+
+            <p class="product-shipping-prices-modal__disclaimer p_xs color_main">
+                {{ translate('The shipping cost applies to this product (in the selected variant - if applicable). It may change after adding other products to the cart.') }}
+            </p>
+        </h-modal-body>
+
+        <h-modal-footer>
+            <h-modal-close class="modal__btn btn btn_primary product-shipping-prices-modal__button">
+                {{ translate('Ok') }}
+            </h-modal-close>
+        </h-modal-footer>
+    </h-modal>
+{% endmacro %}

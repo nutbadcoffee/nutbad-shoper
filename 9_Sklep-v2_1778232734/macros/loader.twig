@@ -1,0 +1,5 @@
+{% macro loader(options) %}
+    <div {% if options.ariaLabel %}aria-label="{{ options.ariaLabel }}"{% endif %} class="loader loader_full">
+        <div class="loader__spinner"></div>
+    </div>
+{% endmacro %}

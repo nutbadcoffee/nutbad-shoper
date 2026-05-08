@@ -1,0 +1,16 @@
+{% macro textarea_control(options) %}
+    <textarea
+        id="{{ options.id }}"
+        name="{{ options.name }}"
+        class="textarea__control"
+
+        {% if options.placeholder is defined %}
+            placeholder="{{ options.placeholder }}"
+        {% endif %}
+
+        {% if options.required %}required{% endif %}
+        {% if options.hidden %}hidden{% endif %}
+        {% if options.disabled %}disabled{% endif %}
+        {% if options.readonly %}readonly{% endif %}
+    >{% if options.value is defined %}{{ options.value }}{% endif %}</textarea>
+{% endmacro %}

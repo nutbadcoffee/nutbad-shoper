@@ -1,0 +1,42 @@
+{% macro blog_add_comment_modal(blogArticle, options) %}
+    {% from "@macros/image.twig" import image %}
+    {% from "@macros/control_textarea.twig" import control_textarea %}
+    {% from "@macros/control_input.twig" import control_input %}
+    {% from "@macros/modal_header.twig" import modal_header %}
+
+    <h-modal class="blog-article-comments__modal modal-wrapper_s" id="{{ options.modalName }}" hidden>
+        {{
+            modal_header(translate('Comment the entry'), {
+                cssClasses: 'blog-article-comments__modal-header'
+            })
+        }}
+
+        <h-modal-body>
+            <blog-article-comment-form module-instance-id="{{ options.instanceId }}" blog-article-id="{{ blogArticle.id }}">
+                <div slot="form">
+                    {{
+                        control_textarea({
+                            label: translate('Write a comment'),
+                            id: "blog-article-comments-form-comment-#{ post.id }",
+                            name: 'comment'
+                        })
+                    }}
+
+                    {{
+                        control_input({
+                            label: translate('Your name'),
+                            id: "blog-article-comments-form-username-#{ post.id }",
+                            name: 'username'
+                        })
+                    }}
+
+                    <flash-messenger class="flash-messenger control" name="blog-article-comments-form-{{ options.instanceId }}"></flash-messenger>
+
+                    <div class="mb-xs-4">
+                         <button type="submit" class="modal__btn btn btn_primary btn_full-width">{{ translate('Add comment') }}</button>
+                    </div>
+                </div>
+            </blog-article-comment-form>
+        </h-modal-body>
+    </h-modal>
+{% endmacro %}

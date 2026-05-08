@@ -1,0 +1,22 @@
+{% macro comment(comment, options) %}
+    {% set author = comment.author ?: comment.userName %}
+
+    <article class="comment {{ options.classNames }}">
+        <header class="comment__header">
+            {% if options.hasAvatar %}
+                <div class="comment__avatar hidden-xs-only">{{ author|first|capitalize }}</div>
+            {% endif %}
+            <div class="comment__header-details">
+                <p class="comment__author">{{ author }}</p>
+                <time
+                    class="comment__date"
+                    datetime="{{ comment.createdAt }}"
+                    title="{{ comment.createdAt.dateLong }}"
+                >
+                    {{ comment.createdAt.date }}
+                </time>
+            </div>
+        </header>
+        <p class="comment__content">{{ comment.content }}</p>
+    </article>
+{% endmacro %}

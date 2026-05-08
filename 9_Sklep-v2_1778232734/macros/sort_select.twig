@@ -1,0 +1,55 @@
+{% macro sort_select(sortList, options) %}
+    {% if sortList.count %}
+        {% set currentSort = sortList|filter((sort) => sort.id == options.currentSortId)|first %}
+
+        {% set id = 'product-list-sort-select' %}
+
+        <h-control>
+            <h-control-label class="control__label">
+                <label
+                    class="select__title"
+                    for="{{ id }}"
+                    id="{{ id }}-label"
+                >
+                    {{ translate('Sort by') }}:
+                </label>
+            </h-control-label>
+
+            <h-select
+                class="select select_with-links"
+                controlName="{{ id }}"
+                control-id="{{ id }}-{{ options.instanceId }}"
+                search-disabled
+                no-deselect
+                assistive-title-id="{{ id }}-label"
+                {% if ObjectApi.getFeatureFlag("dev_select_placeholder").isEnabled %}is-dev-select-placeholder-flag-enabled{% endif %}
+            >
+                <h-select-toggler class="select-toggler" aria-labelledby="{{ id }}-label">
+                    <span
+                        id="{{ id }}-{{ options.instanceId }}"
+                        class="select-toggler__placeholder"
+                        slot="placeholder"
+                    >
+                        {{ currentSort.name }}
+                    </span>
+                </h-select-toggler>
+
+                {% set selectPlaceholderClasses = 'select-option_with-link-and-dev-select-placeholder-flag select-option_no-wrap' %}
+
+                {% for sortOption in sortList %}
+                    <h-option
+                        class="select-option_with-link {% if ObjectApi.getFeatureFlag("dev_select_placeholder").isEnabled %}{{ selectPlaceholderClasses }}{% endif %}"
+                        value="{{ sortOption.id }}"
+                        id="{{ sortOption.id }}"
+                        tabindex="0"
+                        {% if ObjectApi.getFeatureFlag("dev_select_placeholder").isEnabled and currentSort.id == sortOption.id %}selected{% endif %}
+                    >
+                        <h-option-content>
+                            <a class="select-option__link{% if currentSort.id == sortOption.id %} select-option__link_active{% endif %}"  rel="nofollow" href="{{ ObjectApi.getUrl().forSort(sortOption.id) }}">{{ sortOption.name }}</a>
+                        </h-option-content>
+                    </h-option>
+                {% endfor %}
+            </h-select>
+        </h-control>
+    {% endif %}
+{% endmacro %}

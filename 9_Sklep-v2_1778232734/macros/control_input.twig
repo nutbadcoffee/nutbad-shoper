@@ -1,0 +1,83 @@
+{% macro control_input(options) %}
+    {% from "@macros/input_icon.twig" import input_icon %}
+    {% from "@macros/input_unit.twig" import input_unit %}
+    {% from "@macros/input_copy_button.twig" import input_copy_button %}
+
+    {% set inputErrorClass = options.error ? 'input_error' : '' %}
+    {% set inputDisabledClass = options.disabled ? 'input_disabled' : '' %}
+
+    {% set validators %}
+        {% for validatorName, validatorValue in options.controlValidators %}
+            {% if validatorValue %} {{ validatorName }} {% endif %}
+        {% endfor %}
+    {% endset %}
+
+    <control-connector
+        class="control {% if options.noMargin %} control_no-margin {% endif %}"
+        {{ validators }}
+    >
+        <h-control>
+            <h-control-label
+                class="
+                    control__label
+                    label
+                    {% if options.disabled %} label_disabled {% endif %}
+                    {% if options.controlValidators.required %} label_required {% endif %}
+                "
+            >
+                <label for="{{ options.id }}">
+                    {% if options.controlValidators.required %}
+                        <span class="label__asterisk" aria-hidden="true">*</span>
+                    {% endif %}
+
+                    {{ options.label }}
+
+                    {% if options.iconName %}
+                        {{ input_icon(options.iconName) }}
+                    {% endif %}
+
+                    {% if options.unit %}
+                        {{ input_unit(options.unit) }}
+                    {% endif %}
+                </label>
+            </h-control-label>
+
+            <h-control-content class="control">
+                <h-control-element class="control__element">
+                    <h-input
+                        controlId="{{ options.id}}"
+                        controlName="{{ options.name }}"
+                        placeholder="{{ options.placeholder }}"
+                        {% if options.disabled %} disabled {% endif %}
+                        {% if options.readonly or options.copy %} readonly {% endif %}
+                        {% if options.error %} error {% endif %}
+                        {% if options.controlValidators.required %} required {% endif %}
+                        class="{{ inputErrorClass }} {{ inputDisabledClass }} {{ options.classNames }}"
+                        {% if options.type %} type="{{ options.type }}" {% endif %}
+                    >
+                        <h-input-control
+                            {% if options.mask %} mask="{{ options.mask }}" {% endif %}
+                            {% if options.pattern %} pattern="{{ options.pattern }}" {% endif %}
+                            {% if options.validPattern %} valid-pattern="{{ options.validPattern }}" {% endif %}
+                            value="{{ options.value }}"
+                            {% if options.autofocus or options.error %} autofocus {% endif %}
+                            {% if options.controlValidators.required %} required {% endif %}
+                            {% if options.ariaDescribedBy %}aria-describedby="{{ options.ariaDescribedBy  }}"{% endif %}
+                            {% if options.error %} error {% endif %}
+                        ></h-input-control>
+
+                        {% if options.copy %}
+                            {{ input_copy_button({
+                                inputId: options.id,
+                                inputTextSuccess: translate('Copied!'),
+                                copyPendingText: translate('Copy')
+                            }) }}
+                        {% endif %}
+                    </h-input>
+                </h-control-element>
+
+                <control-errors></control-errors>
+            </h-control-content>
+        </h-control>
+    </control-connector>
+{% endmacro %}

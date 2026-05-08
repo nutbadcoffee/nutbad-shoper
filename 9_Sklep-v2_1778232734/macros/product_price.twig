@@ -1,0 +1,120 @@
+{% macro product_price(product, options) %}
+    {% from "@macros/price_unit.twig" import price_unit %}
+    {% from "@macros/price_base.twig" import price_base %}
+    {% from "@macros/price_product_regular.twig" import price_product_regular %}
+    {% from "@macros/price_product_special.twig" import price_product_special %}
+    {% from "@macros/price_product_inactive.twig" import price_product_inactive %}
+
+    <div class="product-price">
+        <div class="product-price__base-price">
+            <div class="product-price__final-price js__special-offer-container"{% if not product.hasSpecialOffer %} hidden{% endif %}>
+                {{ price_product_special(product.priceValue )}}
+            </div>
+
+            <div class="product-price__final-price js__no-special-offer-container"{% if product.hasSpecialOffer %} hidden{% endif %}>
+                
+                {{ price_product_regular(product.priceValue, translate('Price'), { priceLabel: 'sr-only' }) }}
+            </div>
+
+            {% if options.showAdditionalTaxInfo %}
+                <span class="vat-info" {% if product.priceFormatTax %}aria-label="{{ translate('incl. %s VAT', product.priceFormatTax ) }}"{% endif %}>
+                    {% if product.priceFormatTax %}
+                        <span aria-hidden="true">
+                            {{ translate('incl.') }}
+                        </span>
+                        <span class='js__price-vat-value' aria-hidden="true">
+                            {{ product.priceFormatTax }}
+                        </span>
+                        <span aria-hidden="true">
+                            VAT
+                        </span>
+                    {% else %}
+                        {{ translate('without VAT') }}
+                    {% endif %}
+                </span>
+            {% endif %}
+        </div>
+
+        {% if product.unitPrice %}
+            <div class="product-price__unit-price">
+                {{ price_unit((product.unitPrice ~ ' / ' ~ product.unitName)) }}
+            </div>
+        {% endif %}
+
+        <div class="js__special-offer-container"{% if not product.hasSpecialOffer %} hidden{% endif %}>
+            {% if options.showRegularPrice %}
+                <div class="product-price__regular-price">
+                    {{ price_product_inactive(product.basePriceValue, translate('Regular price') ~ ':', {
+                            priceValue: 'js__regular-price-value'
+                        })
+                    }}
+
+                    {% if options.showPercentageDiscountValue %}
+                        {{
+                            price_base('-' ~ product.percentageDiscountValue|number_format|abs ~ '%', '', {
+                                price: 'price_s',
+                                priceValue: 'price__value_special js__special-offer-percentage-value'
+                            })
+                        }}
+                    {% endif %}
+                </div>
+            {% endif %}
+
+            {% if options.showLowestPriceIn30Days %}
+                <div class="product-price__lowest-historical-price">
+                    {{ price_product_inactive(product.lowestHistoricalPriceInLast30Days, translate('The lowest price during 30 days prior to the reduction') ~ ':') }}
+
+                    {% if options.showPercentageDiscountValue %}
+                        {% set lowestHistoricalPricePercentageSign = product.isLowestHistoricalPriceHigherThanCurrent ? '-' : '+'  %}
+
+                        {{
+                            price_base(lowestHistoricalPricePercentageSign ~ product.lowestHistoricalPricePercentage|abs ~ '%', '', {
+                                price: 'price_s',
+                                priceValue: 'price__value_special js__lowest-historical-price-percentage-value'
+                            })
+                        }}
+                    {% endif %}
+                </div>
+            {% endif %}
+
+            {% if options.showSpecialOfferDuration %}
+                <div class="product-price__special-offer-duration">
+                    {{
+                        price_base(translate('The promotion runs until %s', product.specialOffer.getDetails().endDate.date), '', {
+                            price: 'price_s',
+                            priceValue: 'price__value_special js__special-offer-duration-value'
+                        })
+                    }}
+                </div>
+            {% endif %}
+        </div>
+
+        {% if product.priceOutsideTheBundle %}
+            <div class="product-price__price-outside-the-bundle">
+                {{
+                    price_base(product.priceOutsideTheBundle, translate('Price of products outside the bundle') ~ ':', {
+                        price: 'price_s',
+                        priceValue: 'price__value_bold'
+                    })
+                }}
+            </div>
+        {% endif %}
+
+        {% if options.showPriceWithoutShippingCostInfo %}
+            <p class="p_no-margin p_s product-price__shipping-cost-info ">
+                {{ translate('Shipping costs are not included in the price.') }}
+            </p>
+        {% endif %}
+
+        {% if product.otherPriceValue %}
+            <div class="product-price__other-price-value">
+                {{
+                    price_base(product.otherPriceValue, translate('Price in other stores')  ~ ':', {
+                        price: 'price_s',
+                        priceValue: 'price__value_bold'
+                    })
+                }}
+            </div>
+        {% endif %}
+    </div>
+{% endmacro %}

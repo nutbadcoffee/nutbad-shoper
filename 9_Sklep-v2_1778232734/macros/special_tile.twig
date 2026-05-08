@@ -1,0 +1,16 @@
+{% macro special_tile(class, options) %}
+    <div class="special-tile {{ class }}" {% if options.backgroundColor %} style="background-color: {{ options.backgroundColor }}"{% endif %}>
+        {% if options.href %}
+            <a href="{{ options.href }}" 
+            title="{{ options.alt ? options.alt : options.href }} {{ options.shouldOpenSpecialTileLinkInSameTab ? '' : '- ' ~ translate('opens in a new tab')}}" 
+            {% if not options.shouldOpenSpecialTileLinkInSameTab %} target="_blank" rel="noopener noreferrer"{% endif %}>
+        {% endif %}
+        <img src="{{ options.img }}" 
+            alt="{{ options.href ? '' : options.alt }}" 
+            class="special-tile__image" 
+            loading="lazy"/>
+        {% if options.href %}
+            </a>
+        {% endif %}
+    </div>
+{% endmacro %}

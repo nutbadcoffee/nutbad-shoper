@@ -1,0 +1,19 @@
+{% macro featured_product_name(options) %}
+    {% if options.productId %}
+        {% set product = ObjectApi.getProduct(options.productId) %}
+        {% set productUrl = overrides.url ?? product.url %}
+
+        <div class="featured-product__title">
+            <product-link id="{{ product.id }}" name="{{ product.name }}" price="{{ product.price.grossValue }}"
+                          producer="{{ product.producer.name }}"
+                          category="{{ product.category.name }}" currency="{{ product.price.currency }}"
+                          list="{{ moduleInstance }}">
+                <a href="{{ productUrl }}" title="{{ product.name }}" class="link_no-underline">
+                    <h2 class="featured-product__name">
+                        {{ product.name }}
+                    </h2>
+                </a>
+            </product-link>
+        </div>
+    {% endif %}
+{% endmacro %}

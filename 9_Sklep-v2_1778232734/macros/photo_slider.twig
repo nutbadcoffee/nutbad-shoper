@@ -1,0 +1,166 @@
+{% macro photo_slider(sliderSettings, options) %}
+    {% from "@macros/image.twig" import image %}
+    {% from "@macros/icon.twig" import icon %}
+    {% from "@macros/slider_arrow_left.twig" import slider_arrow_left %}
+    {% from "@macros/slider_arrow_right.twig" import slider_arrow_right %}
+
+    <photo-slider name="{{ options.moduleInstanceId }}" class="photo-slider
+            {% if options.variant == "minimal" %}photo-slider_minimal{% endif %} 
+            {% if options.variant == "multiple" %}photo-slider_multiple{% endif %}
+            {{ options.classNames|join(' ') }}
+        ">
+        {% if options.title %}
+            <h2 class="photo-slider__title" id="slider-title-{{ options.moduleInstanceId }}">{{options.title}}</h2>
+        {% endif %}
+
+        <h-slider
+            id="{{ options.moduleInstanceId }}"
+            class="splide"
+            settings="{{ sliderSettings | json_encode }}" 
+            aria-labelledby="slider-title-{{ options.moduleInstanceId }}"
+        >
+            <div class="splide__track" id="splide-track-{{ options.moduleInstanceId }}">
+                <ul class="splide__list">
+                    {% for item in options.images %}
+                        {% if item.active %}
+                            <li class="splide__slide photo-slider__slide" data-aria-live-announcement="{{ item.alt}}">
+                                {% if item.url is defined %}
+                                    <a
+                                        href="{{ item.url }}"
+                                        aria-describedby="image-description-{{ item.order }}-{{ options.moduleInstanceId }}"
+                                    >
+                                {% endif %}
+                                    {% set imgProperties = {
+                                        src: item.image.paths.original,
+                                        width: item.image.width,
+                                        height: item.image.height,
+                                        alt: item.url ? '' : item.alt,
+                                        class: "photo-slider__img",
+                                        'aria-describedby': item.url ? '' : "image-description-#{item.order}-#{options.moduleInstanceId}",
+                                    } %}
+
+                                    {% set webpImages = {
+                                        src: [
+                                            {
+                                                path: item.image.paths.webp,
+                                                size: "1x"
+                                            },
+                                            {
+                                                path: item.image.paths["webp1.5x"],
+                                                size: "1.5x"
+                                            },
+                                            {
+                                                path: item.image.paths.webp2x,
+                                                size: "2x"
+                                            },
+                                        ],
+                                        type:  "image/webp"
+                                    }  %}
+
+                                    {% set originalImages = {
+                                        src: [
+                                            {
+                                                path: item.image.paths.original,
+                                                size: "1x"
+                                            },
+                                            {
+                                                path: item.image.paths["original1.5x"],
+                                                size: "1.5x"
+                                            },
+                                            {
+                                                path: item.image.paths.original2x,
+                                                size: "2x"
+                                            }
+                                        ],
+                                        type:  "image/#{item.image.format}"
+                                    }  %}
+
+                                    {% if item.image.paths.webp %}
+                                        {% set imageSet = [webpImages, originalImages] %}
+                                    {% else %}
+                                        {% set imageSet = [originalImages] %}
+                                    {% endif %}
+
+                                    {{ 
+                                        image({
+                                            img: imgProperties,
+                                            picture: {
+                                                'role': 'presentation'
+                                            }
+                                        }, imageSet) 
+                                    }}
+                                {% if item.url is defined %}
+                                    </a>
+                                {% endif %}
+                            </li>
+                        {% endif %} 
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <div class="photo-slider__descriptions">
+                {% for item in options.images %}
+                    {% if item.active %}
+                        <span class="sr-only" id="image-description-{{ item.order }}-{{ options.moduleInstanceId }}">
+                            {% if item.url|length > 0 %}
+                                {{ translate('Press Enter or Space to follow link.') }}
+                            {% endif %}
+                        </span>
+                    {% endif %}
+                {% endfor %}
+            </div>
+
+            {% if options.showNavigation %}
+                <div class="photo-slider__progress">
+                    <div class="photo-slider__progress-bar"></div>
+                </div>
+            {% endif %}
+
+            {% if sliderSettings.autoplay or options.showNavigation %}
+                <div class="photo-slider__action-buttons">
+                    {% if sliderSettings.autoplay %}
+                        <button class="splide__toggle" type="button">
+                            <span class="splide__toggle__play">
+                                <span class="sr-only">{{ translate('Start auto-scroll') }}</span>
+                                {{
+                                    icon('icon-play', {
+                                        ariaHidden: 'true'
+                                    })
+                                }}
+                            </span>
+                            <span class="splide__toggle__pause">
+                                <span class="sr-only">{{ translate('Stop auto-scroll') }}</span>
+                                {{
+                                    icon('icon-pause-line', {
+                                        ariaHidden: 'true'
+                                    })
+                                }}
+                            </span>
+                        </button>
+                    {% endif %}
+
+                    {% if options.showNavigation %}
+                        <div class="splide__arrows photo-slider__arrows">
+                            {{ slider_arrow_left() }}
+
+                            {% if not (options.variant == "minimal") %}
+                                <div
+                                    class="photo-slider__pagination"
+                                    aria-atomic="true"
+                                >
+                                    <span class="sr-only">{{ translate('Slide') }}</span>
+                                    <span class="photo-slider__pagination-current"></span>
+                                    <span aria-hidden="true">/</span>
+                                    <span class="sr-only">{{ translate('of') }}</span>
+                                    <span class="photo-slider__pagination-length"></span>
+                                </div>
+                            {% endif %}
+
+                            {{ slider_arrow_right() }}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endif %} 
+        </h-slider>
+    </photo-slider>
+{% endmacro %}

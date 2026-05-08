@@ -1,0 +1,523 @@
+{% macro filter_options(filters, currency, options) %}
+    {% from "@macros/single_filter.twig" import single_filter %}
+    {% from "@macros/multiple_filter.twig" import multiple_filter %}
+    {% from "@macros/rates_filter.twig" import rates_filter %}
+    {% from "@macros/icon.twig" import icon %}
+
+    {% if options.categoryId %}
+        {% set category = ObjectApi.getCategory(options.categoryId) %}
+
+        {% if category %}
+            {% set currentCategoryName = category.name %}
+        {% endif %}
+    {% endif %}
+
+    {% set activeFilters = [] %}
+
+    {% if filters.priceFilter %}
+        {% if filters.priceFilter.priceFrom %}
+            {% set activeFilters = activeFilters|merge([{
+                label: filters.priceFilter.name,
+                userValue: filters.priceFilter.priceFrom,
+                name: filters.priceFilter.priceFromUrlKey,
+                value: filters.priceFilter.priceFrom
+            }]) %}
+        {% endif %}
+
+        {% if filters.priceFilter.priceTo %}
+            {% set activeFilters = activeFilters|merge([{
+                label: filters.priceFilter.name,
+                userValue: filters.priceFilter.priceTo,
+                name: filters.priceFilter.priceToUrlKey,
+                value: filters.priceFilter.priceTo
+            }]) %}
+        {% endif %}
+    {% endif %}
+
+    {% if filters.producersFilter %}
+        {% set producersActiveFilters = filters.producersFilter.values|filter(filter => filter.isActive == 1) %}
+        {% for filter in producersActiveFilters %}
+            {% set activeFilters = activeFilters|merge([{
+                label: filters.producersFilter.name,
+                userValue: filter.name,
+                name: filter.urlKey,
+                value: filter.urlValue,
+                urlWithFilterValueRemoved: filter.urlWithFilterValueRemoved.relative
+            }]) %}
+        {% endfor %}
+    {% endif %}
+
+    {% if filters.collectionsFilter %}
+        {% set collectionsActiveFilters = filters.collectionsFilter.values|filter(filter => filter.isActive == 1) %}
+        {% for filter in collectionsActiveFilters %}
+            {% set activeFilters = activeFilters|merge([{
+                label: filters.collectionsFilter.name,
+                userValue: filter.name,
+                name: filter.urlKey,
+                value: filter.urlValue,
+                urlWithFilterValueRemoved: filter.urlWithFilterValueRemoved.relative
+            }]) %}
+        {% endfor %}
+    {% endif %}
+
+    {% if filters.optionsFilter %}
+        {% for optionGroupFilter in filters.optionsFilter %}
+            {% set optionGroupActiveFilters = optionGroupFilter.values|filter(filter => filter.isActive == 1) %}
+            {% for filter in optionGroupActiveFilters %}
+                {% set activeFilters = activeFilters|merge([{
+                    label: optionGroupFilter.name,
+                    userValue: filter.name,
+                    name: filter.urlKey,
+                    value: filter.urlValue,
+                    urlWithFilterValueRemoved: filter.urlWithFilterValueRemoved
+                }]) %}
+            {% endfor %}
+        {% endfor %}
+    {% endif %}
+
+    {% if filters.attributesFilter %}
+        {% for attributesGroupFilter in filters.attributesFilter %}
+            {% set attributesGroupActiveFilters = attributesGroupFilter.values|filter(filter => filter.isActive == 1) %}
+            {% for filter in attributesGroupActiveFilters %}
+                {% set activeFilters = activeFilters|merge([{
+                    label: attributesGroupFilter.name,
+                    userValue: filter.name,
+                    name: filter.urlKey,
+                    value: filter.urlValue,
+                    urlWithFilterValueRemoved: filter.urlWithFilterValueRemoved.relative
+                }]) %}
+            {% endfor %}
+        {% endfor %}
+    {% endif %}
+
+    {% if filters.availabilitiesFilter %}
+        {% set availabilitiesActiveFilters = filters.availabilitiesFilter.values|filter(filter => filter.isActive == 1) %}
+        {% for filter in availabilitiesActiveFilters %}
+            {% set activeFilters = activeFilters|merge([{
+                label: filters.availabilitiesFilter.name,
+                userValue: filter.name,
+                name: filter.urlKey,
+                value: filter.urlValue,
+                urlWithFilterValueRemoved: filter.urlWithFilterValueRemoved.relative
+            }]) %}
+        {% endfor %}
+    {% endif %}
+
+    {% if filters.deliveriesFilter %}
+        {% set deliveriesActiveFilters = filters.deliveriesFilter.values|filter(filter => filter.isActive == 1) %}
+        {% for filter in deliveriesActiveFilters %}
+            {% set activeFilters = activeFilters|merge([{
+                label: filters.deliveriesFilter.name,
+                userValue: filter.name,
+                name: filter.urlKey,
+                value: filter.urlValue,
+                urlWithFilterValueRemoved: filter.urlWithFilterValueRemoved.relative
+            }]) %}
+        {% endfor %}
+    {% endif %}
+
+    {% if filters.ratesFilter %}
+        {% set ratesActiveFilters = filters.ratesFilter.values|filter(filter => filter.isActive == 1) %}
+        {% for filter in ratesActiveFilters %}
+            {% set activeFilters = activeFilters|merge([{
+                label: filters.ratesFilter.name,
+                userValue: filter.name,
+                name: filter.urlKey,
+                value: filter.urlValue,
+                urlWithFilterValueRemoved: filter.urlWithFilterValueRemoved.relative
+            }]) %}
+        {% endfor %}
+    {% endif %}
+
+    {% if filters.newsFilter %}
+        {% set newsActiveFilters = filters.newsFilter.values|filter(filter => filter.isActive == 1) %}
+        {% for filter in newsActiveFilters %}
+            {% set activeFilters = activeFilters|merge([{
+                label: filters.newsFilter.name,
+                userValue: filter.name,
+                name: filter.urlKey,
+                value: filter.urlValue,
+                urlWithFilterValueRemoved: filter.urlWithFilterValueRemoved.relative
+            }]) %}
+        {% endfor %}
+    {% endif %}
+
+    {% if filters.promotionsFilter %}
+        {% set promotionsActiveFilters = filters.promotionsFilter.values|filter(filter => filter.isActive == 1) %}
+        {% for filter in promotionsActiveFilters %}
+            {% set activeFilters = activeFilters|merge([{
+                label: filters.promotionsFilter.name,
+                userValue: filter.name,
+                name: filter.urlKey,
+                value: filter.urlValue,
+                urlWithFilterValueRemoved: filter.urlWithFilterValueRemoved.relative
+            }]) %}
+        {% endfor %}
+    {% endif %}
+
+    <filters-aggregator class="filters filters-vertical" id="filters-{{ options.instanceId }}" active-filters="{{ activeFilters|json_encode }}" base-url="{{ filters.baseUrl }}">
+        <filters-group filter-parent="filters-{{ options.instanceId }}">
+            <section class="filters-vertical__categories">
+                <div class="filters-vertical__header grid__row grid__row_xs-hbetween mb-xs-3">
+                    <div class="grid__col grid__col_xs-grow">
+                        <div class="filters-vertical_not-layer">
+                            <h2 class="secondary-header secondary-header_m">{{ options.title }}</h2>
+                        </div>
+
+                        <div class="filters-vertical_on-layer">
+                            <h2 class="secondary-header secondary-header_m">{{ translate('Filters') }}</h2>
+                        </div>
+
+                        {% if currentCategoryName  %}
+                            <p class="filters-vertical__in-category">{{ translate('in category') }}: {{ currentCategoryName }}</p>
+                        {% endif %}
+                    </div>
+
+                    <div class="grid__col visible-xs-only">
+                        <filters-vertical-closer id="filters-{{ options.instanceId }}" class="btn btn_icon" aria-label="{{ translate('Close window') }}">
+                            {{ icon('icon-x', {
+                                size: 'l',
+                                classNames: ['btn__icon']
+                            }) }}
+                        </filters-vertical-closer>
+                    </div>
+                </div>
+
+                {% if filters.categoriesFilter  %}
+                    <div class="filters-vertical__subcategories">
+                        {% if options.hasFiltersAndSubcategories %}
+                            <h3 class="secondary-header secondary-header_s">{{ translate('Subcategories') }}</h3>
+                        {% endif %}
+
+                        {% if filters.categoriesFilter.parent %}
+                            <a class="filters-vertical__back-to-category-link" href="{{ filters.categoriesFilter.parent.urlWithFilters }}">
+                                {{ icon('icon-corner-left-up', {
+                                    size: 'm'
+                                })
+                                }}
+                                {{ translate('Back to') }}: {{ filters.categoriesFilter.parent.name }}
+                            </a>
+                        {% endif %}
+
+                        {% if filters.categoriesFilter.getLimit %}
+                            {% set limit = filters.categoriesFilter.getLimit %}
+                        {% else %}
+                            {% set limit = 0 %}
+                        {% endif %}
+
+                        {% set categories = filters.categoriesFilter.values|filter(category => category.name != filters.categoriesFilter.current.name) %}
+
+                        {% if options.shouldHideEmptySubcategories %}
+                            {% set categories = categories|filter(category => category.counter != 0) %}
+                        {% endif %}
+
+                        {% set categoriesLength = categories|length %}
+
+                        <ul>
+                            {% if categories|length == 0 and currentCategoryName %}
+                                <li>
+                                    <span class="filters__category-link filters__category-link_active">
+                                        {{ currentCategoryName }}
+                                    </span>
+                                </li>
+                            {% endif %}
+
+                            {% for category in categories %}
+                                {% if loop.index <= limit or filter.isActive %}
+                                    <li>
+                                        <a class="filters__category-link" href="{{ category.urlWithFilters }}">
+                                            {{ category.name }}
+
+                                            {% if filters.categoriesFilter.hasCounters and category.counter and options.showSubcategoryCounters %}
+                                                <span class="filters__category-link-counter">{{ category.counter }}</span>
+                                            {% endif %}
+                                        </a>
+                                    </li>
+                                {% else %}
+                                    {% if isMoreFilters != 1 %}
+                                        {% set filtersLeft = categoriesLength - loop.index0 %}
+                                        <li>
+                                        <h-toggle class="filters__more-filters">
+                                        <template>
+                                    {% endif %}
+                                    {% set isMoreFilters = 1 %}
+
+
+                                    <a class="filters__category-link" href="{{ category.urlWithFilters }}">
+                                        {{ category.name }}
+
+                                        {% if filters.categoriesFilter.hasCounters and category.counter and options.showCounters %}
+                                            <span class="filters__category-link-counter">{{ category.counter }}</span>
+                                        {% endif %}
+                                    </a>
+
+
+                                    {% if loop.index == categoriesLength %}
+                                        </template>
+
+                                        <h-toggle-btn class="filters__expand-btn" action="expand">
+                                            {{ translate('More options') }} ({{ filtersLeft }})
+                                        </h-toggle-btn>
+                                        <h-toggle-btn class="filters__collapse-btn"  action="collapse" hidden>
+                                            {{ translate('Collapse') }}
+                                        </h-toggle-btn>
+                                        </h-toggle>
+                                        </li>
+                                    {% endif %}
+                                {% endif %}
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
+            </section>
+
+            {% if options.hasFilters %}
+                <section class="filters-vertical__filters">
+                    <div class="grid__row grid__row_xs-vcenter grid__row_xs-hbetween mb-xs-3">
+                        <div class="grid__col">
+                            <h3 class="filters-vertical__title">
+                                <p class="secondary-header secondary-header_s p_no-margin mr-xs-1">
+                                    {% if options.hasOnlyFilter %}
+                                        {{ translate('Chosen') }}
+                                    {% else %}
+                                        <span class="filters-vertical_on-layer">{{ translate('Chosen') }}</span>
+                                        <span class="filters-vertical_not-layer">{{ translate('Filters') }}</span>
+                                    {% endif %}
+                                </p>
+                                {% if filters.activeFiltersCount > 0 %}
+                                    <span class="indicator indicator_static indicator_secondary" data-value="{{ filters.activeFiltersCount }}"></span>
+                                {% endif %}
+                            </h3>
+                        </div>
+                        <div class="grid__col">
+                            {% if filters.activeFiltersCount <= 0 %}
+                                <filter-actions>
+                            {% endif %}
+                            <filters-clear class="filters__clear-link">
+                                {{ icon('icon-x', {
+                                    size: 'm',
+                                    classNames: 'icon_link'
+                                }) }}
+
+                                {{ translate('Clear') }}
+                            </filters-clear>
+                            {% if filters.activeFiltersCount <= 0 %}
+                                </filter-actions>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    {% if filters.priceFilter %}
+                        <section class="filters-vertical__filter-group">
+                            <h4 class="overline overline_s">
+                                {{ filters.priceFilter.name }}
+                            </h4>
+
+                            <filter-price is-active="{{ filters.priceFilter.isActive }}">
+                                <div class="grid__row">
+                                    <div class="grid__col grid__col_xs-grow">
+                                        <div class="control">
+                                            <div class="control__label">
+                                                <label class="label" for="{{ filters.priceFilter.priceFromUrlKey }}-{{ options.instanceId }}">
+                                                    {{ translate('Price from') }}
+                                                </label>
+                                            </div>
+
+                                            <div class="control__content">
+                                                <div class="control__element">
+                                                    <label class="input">
+                                                        <input
+                                                                name="{{ filters.priceFilter.priceFromUrlKey }}"
+                                                                id="{{ filters.priceFilter.priceFromUrlKey }}-{{ options.instanceId }}"
+                                                                type="text"
+                                                                class="input__control"
+                                                                value="{{ filters.priceFilter.priceFrom }}">
+
+                                                        <span class="input__unit">{{ currency.symbol }}</span>
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="grid__col grid__col_xs-grow">
+                                        <div class="control">
+                                            <div class="control__label">
+                                                <label class="label" for="{{ filters.priceFilter.priceToUrlKey }}-{{ options.instanceId }}">
+                                                    {{ translate('Price up to') }}
+                                                </label>
+                                            </div>
+
+                                            <div class="control__content">
+                                                <div class="control__element">
+                                                    <label class="input">
+                                                        <input
+                                                                name="{{ filters.priceFilter.priceToUrlKey }}"
+                                                                id="{{ filters.priceFilter.priceToUrlKey }}-{{ options.instanceId }}"
+                                                                type="text"
+                                                                class="input__control"
+                                                                value="{{ filters.priceFilter.priceTo }}">
+
+                                                        <span class="input__unit">{{ currency.symbol }}</span>
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </filter-price>
+                        </section>
+                    {% endif %}
+
+                    {% if filters.producersFilter %}
+                        <section class="filters-vertical__filter-group">
+                            <h4 class="overline overline_s">
+                                {{ filters.producersFilter.name }}
+                            </h4>
+
+                            <filter-multiple class="filters-vertical__filter">
+                                {{ multiple_filter(filters.producersFilter, options|merge({
+                                    'isEmptyFiltersFixEnabled': options.isEmptyFiltersFixEnabled
+                                })) }}
+                            </filter-multiple>
+                        </section>
+                    {% endif %}
+
+                    {% if filters.collectionsFilter %}
+                        <section class="filters-vertical__filter-group">
+                            <h4 class="overline overline_s">
+                                {{ filters.collectionsFilter.name }}
+                            </h4>
+
+                            <filter-multiple class="filters-vertical__filter">
+                                {{ multiple_filter(filters.collectionsFilter, options|merge({
+                                    'isEmptyFiltersFixEnabled': options.isEmptyFiltersFixEnabled
+                                })) }}
+                            </filter-multiple>
+                        </section>
+                    {% endif %}
+
+                    {% if filters.optionsFilter %}
+                        {% for optionGroupFilter in filters.optionsFilter %}
+                            <section class="filters-vertical__filter-group">
+                                <h4 class="overline overline_s">
+                                    {{ optionGroupFilter.name }}
+                                </h4>
+
+                                <filter-multiple class="filters-vertical__filter">
+                                    {{ multiple_filter(optionGroupFilter, options|merge({
+                                        'isEmptyFiltersFixEnabled': options.isEmptyFiltersFixEnabled
+                                    })) }}
+                                </filter-multiple>
+                            </section>
+                        {% endfor %}
+                    {% endif %}
+
+                    {% if filters.attributesFilter %}
+                        {% for attributesGroupFilter in filters.attributesFilter %}
+                            <section class="filters-vertical__filter-group">
+                                <h4 class="overline overline_s">
+                                    {{ attributesGroupFilter.name }}
+                                </h4>
+
+                                {% if attributesGroupFilter.isSingleChoiceOnly %}
+                                    <filter-single class="filters-vertical__filter">
+                                        {{ single_filter(attributesGroupFilter, options|merge({
+                                            'isEmptyFiltersFixEnabled': options.isEmptyFiltersFixEnabled
+                                        })) }}
+                                    </filter-single>
+                                {% else %}
+                                    <filter-multiple class="filters-vertical__filter">
+                                        {{ multiple_filter(attributesGroupFilter, options|merge({
+                                            'isEmptyFiltersFixEnabled': options.isEmptyFiltersFixEnabled
+                                        })) }}
+                                    </filter-multiple>
+                                {% endif %}
+                            </section>
+                        {% endfor %}
+                    {% endif %}
+
+                    {% if filters.availabilitiesFilter %}
+                        <section class="filters-vertical__filter-group">
+                            <h4 class="overline overline_s">
+                                {{ filters.availabilitiesFilter.name }}
+                            </h4>
+
+                            <filter-multiple class="filters-vertical__filter">
+                                {{ multiple_filter(filters.availabilitiesFilter, options|merge({
+                                    'isEmptyFiltersFixEnabled': options.isEmptyFiltersFixEnabled
+                                })) }}
+                            </filter-multiple>
+                        </section>
+                    {% endif %}
+
+                    {% if filters.deliveriesFilter %}
+                        <section class="filters-vertical__filter-group">
+                            <h4 class="overline overline_s">
+                                {{ filters.deliveriesFilter.name }}
+                            </h4>
+
+                            <filter-multiple class="filters-vertical__filter">
+                                {{ multiple_filter(filters.deliveriesFilter, options|merge({
+                                    'isEmptyFiltersFixEnabled': options.isEmptyFiltersFixEnabled
+                                })) }}
+                            </filter-multiple>
+                        </section>
+                    {% endif %}
+
+                    {% if filters.ratesFilter %}
+                        <section class="filters-vertical__filter-group">
+                            <h4 class="overline overline_s">
+                                {{ filters.ratesFilter.name }}
+                            </h4>
+
+                            <filter-single class="filters-vertical__filter">
+                                {{ rates_filter(filters.ratesFilter.values, options|merge({
+                                    'isEmptyFiltersFixEnabled': options.isEmptyFiltersFixEnabled
+                                })) }}
+                            </filter-single>
+                        </section>
+                    {% endif %}
+
+                    {% if filters.newsFilter %}
+                        <section class="filters-vertical__filter-group">
+                            <h4 class="overline overline_s">
+                                {{ filters.newsFilter.name }}
+                            </h4>
+
+                            <filter-single class="filters-vertical__filter">
+                                {{ single_filter(filters.newsFilter, options|merge({
+                                    'isEmptyFiltersFixEnabled': options.isEmptyFiltersFixEnabled
+                                })) }}
+                            </filter-single>
+                        </section>
+                    {% endif %}
+
+                    {% if filters.promotionsFilter %}
+                        <section class="filters-vertical__filter-group">
+                            <h4 class="overline overline_s">
+                                {{ filters.promotionsFilter.name }}
+                            </h4>
+
+                            <filter-single class="filters-vertical__filter">
+                                {{ single_filter(filters.promotionsFilter, options|merge({
+                                    'isEmptyFiltersFixEnabled': options.isEmptyFiltersFixEnabled
+                                })) }}
+                            </filter-single>
+                        </section>
+                    {% endif %}
+                </section>
+            {% endif %}
+
+            <filter-actions class="filters-vertical__actions" hidden>
+                <filters-reset>
+                    <span class="btn btn_outline btn_xs">{{ translate('Cancel') }}</span>
+                </filters-reset>
+
+                <filters-apply>
+                    <a class="btn btn_primary btn_xs">{{ translate('Apply filters') }}</a>
+                </filters-apply>
+            </filter-actions>
+        </filters-group>
+    </filters-aggregator>
+{% endmacro %}

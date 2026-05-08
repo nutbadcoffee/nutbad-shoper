@@ -1,0 +1,20 @@
+{% macro star_score(rate, options = {numberOfStars: 5, size: 'l', isHoverable: false}) %}
+    {% from "@macros/star_filled.twig" import star_filled %}
+    {% from "@macros/star_half_filled.twig" import star_half_filled %}
+    {% from "@macros/star_empty.twig" import star_empty %}
+
+    <div class="star-score">
+        {% for index in 1..options.numberOfStars %}
+            {% set maxBoundary = index - 0.4 %}
+            {% set minBoundary = index - 0.81 %}
+
+            {% if rate >= index or rate >= maxBoundary %}
+                {{ star_filled(options) }}
+            {% elseif rate > minBoundary %}
+                {{ star_half_filled(options) }}
+            {% else %}
+                {{ star_empty(options) }}
+            {% endif %}
+        {% endfor %}
+    </div>
+{% endmacro %}

@@ -1,0 +1,444 @@
+{% macro product_tile(product, options, overrides) %}
+    {% from "@macros/image.twig" import image %}
+    {% from "@macros/ribbon.twig" import ribbon %}
+    {% from "@macros/ribbon_group.twig" import ribbon_group %}
+    {% from "@macros/add_to_favourites_button.twig" import add_to_favourites_button %}
+    {% from "@macros/price_base.twig" import price_base %}
+    {% from "@macros/price_product_tile_regular.twig" import price_product_tile_regular %}
+    {% from "@macros/price_product_tile_regular_small.twig" import price_product_tile_regular_small %}
+    {% from "@macros/price_product_tile_special.twig" import price_product_tile_special %}
+    {% from "@macros/price_product_tile_inactive.twig" import price_product_tile_inactive %}
+    {% from "@macros/price_unit.twig" import price_unit %}
+    {% from "@macros/icon.twig" import icon %}
+
+    {% set settings = ObjectApi.getProductPricesSettings() %}
+    {% set notificationSettings = ObjectApi.getNotificationSettings() %}
+    {% set productUrl = overrides.url ?? product.url %}
+    {% set basketSettings = ObjectApi.getBasketSettings() %}
+    {% set shopUrls = ObjectApi.getShopUrls() %}
+
+    {% set availability = product.availability %}
+
+    {% set inactiveClass = options.isInactive ? 'product-tile__image_inactive inactive' : '' %}
+    
+    {# Classes for switching images on hover - disabled in default skin #}
+    {% set productTileImagePrimaryClass = 'product-tile__image_primary' %}
+    {% set productTileImageSecondaryClass = 'product-tile__image_secondary' %}
+
+    {% if product.hasSpecialOffer %}
+        {% set promoProductRibbon =  {
+            text: translate('Deal'),
+            options: {
+                variant: 'primary',
+                classNames: 'ribbon_promo'
+            }
+        } %}
+    {% endif %}
+
+    {% if product.isBestSeller %}
+        {% set bestsellerProductRibbon =  {
+            text: translate('Bestseller'),
+            options: {
+                variant: 'secondary',
+                classNames: 'ribbon_bestseller'
+            }
+        } %}
+    {% endif %}
+
+    {% if product.isNew %}
+        {% set newProductRibbon =  {
+            text: translate('New Product'),
+            options: {
+                classNames: 'ribbon_new'
+            }
+        } %}
+    {% endif %}
+
+    {% if product.isBundle and not product.bundle.hasItemWithNotStockOption %}
+        {% set bundleItems = [] %}
+        {% for item in product.bundle.items %}
+            {% set bundleItems = bundleItems|merge([{ variantId: item.variant.id, options: null }]) %}
+        {% endfor %}
+    {% endif %}
+
+    {% set showVatInfo = settings.showAdditionalTaxInfo and options.hasTaxInfo %}
+
+    <product-tile product-id="{{ product.id }}" name="{{ product.name }}"
+                  price="{{ product.price.grossValue }}" producer="{{ product.producer.name }}"
+                  category="{{ product.category.name }}"
+                  currency="{{ product.price.currency }}" list="{{ options.instanceId }}"
+                  id="{{ product.id }}-{{ options.instanceId }}"
+                  class="product-tile {% if options.className %}{{ options.className }}{% endif %}">
+        <div class="product-tile__row product-tile__header">
+            <div class="product-tile__row product-tile_row_image">
+                <div class="product-tile__image" {% if options.imageBackgroundColor %}style="background-color: {{ options.imageBackgroundColor }}"{% endif %}>
+                    {% if promoProductRibbon or bestsellerProductRibbon or newProductRibbon %}
+                        {{ ribbon_group([promoProductRibbon, bestsellerProductRibbon, newProductRibbon], { position: "absolute" }) }}
+                    {% endif %}
+
+                    {% set productLinkAriaLabel = "#{translate('Go to the product')} #{product.name}." %}
+                    {% if not product.variant.isAvailable and product.hasOnlyDefaultVariant %}
+                        {% set productLinkAriaLabel = "#{productLinkAriaLabel} #{translate('Product unavailable')}" %}
+                    {% endif %}
+
+                    <product-link
+                        id="{{ product.id }}"
+                        name="{{ product.name }}"
+                        price="{{ product.price.grossValue }}"
+                        producer="{{ product.producer.name }}"
+                        category="{{ product.category.name }}"
+                        currency="{{ product.price.currency }}"
+                        list="{{ options.instanceId }}"
+                    >
+                        <a
+                            href="{{ productUrl }}"
+                            title="{{ product.name }}"
+                            aria-label="{{ productLinkAriaLabel }}"
+                        >
+                            {{ image({
+                                img: {
+                                    src: product.promotingImage.thumbnailUrl(options.imageSize, options.imageSize),
+                                    alt: product.images|length == 0 ? '' : product.promotingImage.name,
+                                    title: product.images|length == 0 ? '' : product.promotingImage.name,
+                                    width: options.imageSize,
+                                    height: options.imageSize,
+                                    loading: 'lazy',
+                                    class: inactiveClassMainImage
+                                },
+                                picture: {
+                                    class: "#{inactiveClass} #{productTileImagePrimaryClass}"
+                                }
+                            }, [
+                                {
+                                    src: product.promotingImage.webpThumbnailUrl(options.imageSize, options.imageSize),
+                                    type:  'image/webp'
+                                }
+                            ]) }}
+                                {% if product.images[1]|length %}
+                                    {{ image({
+                                    img: {
+                                        src: product.images[1].thumbnailUrl(options.imageSize, options.imageSize),
+                                        alt: product.images[1].name,
+                                        title: product.images[1].name,
+                                        width: options.imageSize,
+                                        height: options.imageSize,
+                                        loading: 'lazy',
+                                        class: inactiveClassSecondImage
+                                    },
+                                picture: {
+                                    class: "#{inactiveClass} #{productTileImageSecondaryClass}"
+                                }
+                                }, [
+                                    {
+                                        src: product.images[1].webpThumbnailUrl(options.imageSize, options.imageSize),
+                                        type:  'image/webp'
+                                    }
+                                ]) }}
+							{% endif %}
+                        </a>
+                    </product-link>
+
+                    {% if options.hasFavouriteIcon %}
+                        <div class="product-tile__favourites">
+                            {{ add_to_favourites_button(product, { instanceId: options.instanceId }) }}
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if product.sku or product.productCode %}
+                <span class="product-tile__codes">
+                    {% if product.sku and options.hasSkuCode %}
+                        <span class="product-tile__code product-tile__code_sku"><span class="sr-only">{{ translate('Product code') }} </span>{{ product.sku }}</span>
+                    {% endif %}
+                    {% if product.producerCode and options.hasProducerCode %}
+                        <span class="product-tile__code product-tile__code_producer"><span class="sr-only">{{ translate('Producer code') }} </span>{{ product.producerCode }}</span>
+                    {% endif %}
+                </span>
+            {% endif %}
+
+            {% if product.name %}
+                <product-link id="{{ product.id }}" name="{{ product.name }}" price="{{ product.price.grossValue }}"
+                              producer="{{ product.producer.name }}"
+                              category="{{ product.category.name }}" currency="{{ product.price.currency }}"
+                              list="{{ options.instanceId }}">
+                    <a href="{{ productUrl }}" title="{{ product.name }}" class="link_no-underline">
+                        <h3 class="product-tile__name {% if options.shouldShortenLongProductName %}product-tile__name_fixed-height{% endif %}">
+                            {{ product.name }}
+                        </h3>
+                    </a>
+                </product-link>
+            {% endif %}
+
+            {% if product.producer.name and options.hasProducerName %}
+                <span class="product-tile__producer"><span class="sr-only">{{ translate('Manufacturer') }} </span>{{ product.producer.name }}</span>
+            {% endif %}
+        </div>
+
+        <div class="product-tile__row product-tile__content">
+        {% if options.recentlyViewedOptions == 0 %}
+            {% set prices %}
+                {% if settings.showGrossPrice %}
+                    <div slot="logged-in" class="product-tile__row product-tile_row_prices-gross">
+                        <div class="product-tile__price">
+
+                            {% if product.hasSpecialOffer %}
+                                {% set pricePromoGrossLabel = showVatInfo and product.tax.value ? translate('Gross promotional price') : translate('Promotional price') %}
+                                {{ price_product_tile_special(product.price.formatGross, pricePromoGrossLabel , { priceLabel: 'sr-only' }) }}
+                            {% else %}
+                                {% set priceGrossLabel = showVatInfo and product.tax.value ? translate('Gross price') : translate('Price') %}
+                                {{ price_product_tile_regular(product.price.formatGross, priceGrossLabel , { priceLabel: 'sr-only' }) }}
+                            {% endif %}
+
+                            {% if showVatInfo and product.tax.value %}
+                                <span class="vat-info" aria-label="{{ translate('incl. %s VAT', product.tax.value ~ "%") }}">
+                                    <span aria-hidden="true">
+                                        {{ translate('incl.') }}
+                                    </span>
+                                    <span class='js__price-vat-value' aria-hidden="true">
+                                        {{ product.tax.value }}%
+                                    </span>
+                                    <span aria-hidden="true">
+                                        VAT
+                                    </span>
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        {% if product.hasUnitPriceCalculation and settings.showUnitPrice and options.hasUnitPrice %}
+                            <div class="product-tile__unit-price">
+                                {% set priceUnitGrossLabel = showVatInfo and product.tax.value ? translate('Gross unit price') : translate('Unit price') %}
+                                {{ price_unit((product.unitPrice.formatGross ~ ' / ' ~ product.unitPriceCalculationUnit.name), priceUnitGrossLabel, { priceLabel: 'sr-only' }) }}
+                            </div>
+                        {% endif %}
+
+                        {% if product.hasSpecialOffer %}
+                            {% if options.hasRegularPriceWhilePromotionActive %}
+                                <div class="product-tile__regular-price">
+                                    {{ price_product_tile_inactive(product.basePrice.formatGross, translate('Regular price') ~ ':') }}
+
+                                    {% if options.hasPercentageDiscountValue %}
+                                        {{ price_base('-' ~ product.specialOffer.formatDiscount, '', {
+                                            price: 'price_xs',
+                                            priceValue: 'price__value_special'
+                                        }) }}
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+
+                            {% if settings.showLowestPriceIn30Days %}
+                                <div class="product-tile__lowest-price">
+                                    {{ price_product_tile_inactive(product.lowestHistoricalPriceInLast30Days.getPrice().formatGross, translate('Lowest price') ~ ':') }}
+
+                                    {% if options.hasPercentageDiscountValue %}
+                                        {% set lowestHistoricalPricePercentage = (100 - product.price.grossValue * 100 / product.lowestHistoricalPriceInLast30Days.getPrice().grossValue)|round() %}
+
+                                        {{ price_base('-' ~ lowestHistoricalPricePercentage ~ '%', '', {
+                                            price: 'price_xs',
+                                            priceValue: 'price__value_special'
+                                        }) }}
+                                    {% endif %}
+                                </div>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                {% endif %}
+
+                {% if settings.showNetPrice %}
+                    <div slot="logged-in" class="product-tile__row product-tile_row_prices-net">
+                        <div class="product-tile__price">
+
+                            {% if product.hasSpecialOffer and not settings.showGrossPrice %}
+                                {% set pricePromoNetLabel = showVatInfo and product.tax.value ? translate('Net promotional price') : translate('Promotional price') %}
+                                {{ price_product_tile_special(product.variant.price.formatNet, pricePromoNetLabel, { priceLabel: 'sr-only' }) }}
+                            {% else %}
+                                {% set priceNetLabel = showVatInfo and product.tax.value ? translate('Net price') : translate('Price') %}
+                                {{ price_product_tile_regular_small(product.price.formatNet, priceNetLabel, { priceLabel: 'sr-only' }) }}
+                            {% endif %}
+                            
+                            {% if showVatInfo and product.tax.value %}
+                                <span class="vat-info{% if settings.showGrossPrice %} vat-info_xs{% endif %}">
+                                    {{ translate('without VAT') }}
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        {% if product.hasUnitPriceCalculation and settings.showUnitPrice and options.hasUnitPrice %}
+                            <div class="product-tile__unit-price">
+                                {% set priceUnitNetLabel = showVatInfo and product.tax.value ? translate('Net unit price') : translate('Unit price') %}
+                                {{ price_unit((product.unitPrice.formatNet ~ ' / ' ~ product.unitPriceCalculationUnit.name), priceUnitNetLabel, { priceLabel: 'sr-only' }) }}
+                            </div>
+                        {% endif %}
+
+                        {% if product.hasSpecialOffer and not settings.showGrossPrice %}
+                            {% if options.hasRegularPriceWhilePromotionActive %}
+                                <div class="product-tile__regular-price">
+                                    {{ price_product_tile_inactive(product.basePrice.formatNet, translate('Regular price') ~ ':') }}
+
+                                    {{ price_base('-' ~ product.specialOffer.formatDiscount, '', {
+                                        price: 'price_xs',
+                                        priceValue: 'price__value_special'
+                                    }) }}
+                                </div>
+                            {% endif %}
+
+                            {% if settings.showLowestPriceIn30Days %}
+                                <div class="product-tile__lowest-price">
+                                    {{ price_product_tile_inactive(product.lowestHistoricalPriceInLast30Days.getPrice().formatNet, translate('Lowest price') ~ ':') }}
+
+                                    {% set lowestHistoricalPricePercentage = (100 - product.price.netValue * 100 / product.lowestHistoricalPriceInLast30Days.getPrice().netValue)|round() %}
+
+                                    {{ price_base('-' ~ lowestHistoricalPricePercentage ~ '%', '', {
+                                        price: 'price_xs',
+                                        priceValue: 'price__value_special'
+                                    }) }}
+                                </div>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                {% endif %}
+            {% endset %}
+
+            {% if settings.showPricesToUnregistered  %}
+                {{ prices }}
+            {% else %}
+                <auth-controller hidden>
+                    {{ prices }}
+                </auth-controller>
+            {% endif %}
+
+            {% if options.hasPriceWithoutDeliveryInfo %}
+                <div class="product-tile__row product-tile_row_info">
+                    <span class="product-tile__info">{{ translate('Shipping costs are not included in the price.') }}</span>
+                </div>
+            {% endif %}
+        {% endif %}
+        {% if options.showViewProductButton %} 
+            <div class="product-tile__row-btn"> 
+                <a href="{{ product.url }}" aria-label="{{ translate('View product') }} {{ product.name }}"> 
+                    <button class="btn btn_s btn_primary">
+                        {{ translate('View product') }}
+                    </button> 
+                </a> 
+            </div> 
+        {% endif %}
+        </div>
+
+        {% set shouldShowBuyActionButtonToUnregistered = basketSettings.isBuyingEnabled and settings.showPricesToUnregistered %}
+
+        {% if options.hasAddToBasketButton or options.hasAvailabilityStatus %}
+            <div class="product-tile__footer">
+                {% if options.hasAddToBasketButton %}
+                    {% if basketSettings.isBuyingEnabled %}
+                        {% if product.variant.isAvailable or not product.hasOnlyDefaultVariant %}
+                            {% set buyActionButton %}
+                                {% if product.isBundle and product.bundle.hasItemWithNotStockOption %}
+                                    <a class="btn btn_s btn_special" href="{{ product.url }}" aria-label="{{ translate('Set up bundle') }} {{ product.name }}">
+                                        {{ translate('Set up bundle') }}
+                                    </a>
+                                {% else %}
+                                    {% set productIsNotAvailableWithNotificationsEnabled = notificationSettings.getIsProductNotificationEnabled() and product.availability.isNotificationEnabled and not product.isAvailable %}
+                                    {% set productHasOnlyDefaultVariantAndIsNotAvailable = product.hasOnlyDefaultVariant and not product.isAvailable  %}
+
+                                    {% if product.packageQuantity %}
+                                        {% set quantity = product.packageQuantity %}
+                                    {% else %}
+                                        {% set quantity = 1 %}
+                                    {% endif %}
+
+                                    {% if product.options.count > 0 %}
+                                        <a aria-label="{{ translate('View product') }} {{ product.name }}" href="{{ product.url }}" class="btn btn_s btn_primary">
+                                            {{ translate('View product') }}
+                                        </a>
+                                    {% else %}
+                                        <buy-button
+                                            quantity="{{ quantity }}"
+                                            product-id="{{ product.id }}"
+                                            variant-id="{{ product.variant.id }}"
+                                            is-buyable="{{ product.availability.isAvailable }}"
+                                            product-path="{{ productUrl }}"
+                                            {% if basketSettings.redirectToBasketAfterAdding %}
+                                                basket-path="{{ shopUrls.basketUrl }}"
+                                            {% elseif not basketSettings.showConfirmationMessage %}
+                                                has-flash-message
+                                            {% endif %}
+                                            {% if options.basketTrackingParams is defined %}
+                                                basket-tracking-params="{{ options.basketTrackingParams }}"
+                                            {% endif %}
+                                            {% if product.options.count > 0 %}
+                                                has-product-variants
+                                            {% endif %}
+
+                                            {% if productIsNotAvailableWithNotificationsEnabled or productHasOnlyDefaultVariantAndIsNotAvailable %}
+                                                hidden
+                                            {% endif %}
+
+                                            lazy
+                                            {% if product.isBundle and not product.bundle.hasItemWithNotStockOption %}
+                                                bundle-items="{{ bundleItems|json_encode }}"
+                                            {% endif %}
+                                        >
+                                            <div class="product-tile__footer-btn">
+                                                <button aria-label="{{ translate('To cart') }} {{ product.name }}" class="btn btn_s btn_primary">{{ translate('To cart') }}</button>
+                                            </div>
+                                        </buy-button>
+                                    {% endif %}
+                                {% endif %}
+                            {% endset %}
+
+                            <auth-controller>
+                                <div slot="logged-in" hidden>
+                                    {{ buyActionButton }}
+                                </div>
+                                <div slot="logged-out">
+                                    {% if shouldShowBuyActionButtonToUnregistered %}
+                                        {{ buyActionButton }}
+                                    {% else %}
+                                        <span aria-disabled="true" class="btn btn_primary-disabled">
+                                            {{ translate('Add to cart') }}
+                                        </span>
+                                    {% endif %}
+                                </div>
+                            </auth-controller>
+                        {% elseif not notificationSettings.getIsProductNotificationEnabled() or not product.availability.isNotificationEnabled %}
+                            <span class="btn btn_s btn_special btn_special-disabled">
+                                {{ translate('Unavailable') }}
+                            </span>
+                        {% endif %}
+
+                        {% if notificationSettings.getIsProductNotificationEnabled() and product.availability.isNotificationEnabled %}
+                            <availability-notifier-btn
+                                    product-name="{{ product.name }}"
+                                    product-image="{{ product.promotingImage.webpThumbnailUrl(120, 120) }}"
+                                    product-id="{{ product.id }}"
+                                    product-variant-id="{{ product.variant.id }}"
+                                    {% if not product.availability.isNotificationEnabled or product.isAvailable %}
+                            hidden
+                                    {% endif %}>
+                                <button class="btn btn_secondary btn_s" slot="subscribe" aria-label="{{ translate('Notify me about product availability') }} {{ product.name }}">
+                                    {{ translate('Notify me when available') }}
+                                </button>
+                                <button class="btn btn_outline btn_s" slot="unsubscribe" hidden aria-label="{{ translate('Unsubscribe from product availability notifications') }} {{ product.name }}">
+                                    {{ translate('Opt out of notifications') }}
+                                </button>
+                            </availability-notifier-btn>
+                        {% endif %}
+                    {% else %}
+                        <span class="btn btn_s btn_special btn_special-disabled">
+                            {{ translate('Cart disabled') }}
+                        </span>
+                    {% endif %}
+                {% endif %}
+
+                {% if options.hasAvailabilityStatus %}
+                    <span class="product-tile__availability" aria-label="{{ translate('Availability') }} {{ product.availability.name }}">
+                        {{ translate("Availability") }}:
+                        <strong aria-hidden="true" class="{{ html_classes('product-tile__availability-value', {
+                            'product-tile__availability-value_inactive': not product.availability.isAvailable
+                        }) }}">{{ product.availability.name }}</strong>
+                    </span>
+                {% endif %}
+            </div>
+        {% endif %}
+    </product-tile>
+{% endmacro %}

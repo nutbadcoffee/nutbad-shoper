@@ -1,0 +1,19 @@
+{
+    "system": {
+        "xsSize": "88",
+        "sSize": "150",
+        "mSize": "300",
+        "lSize": "500",
+        "xlSize": "616",
+        "productsCount": "9",
+        "customIcons": "0",
+        "systemIcons": null,
+        "systemFavicon": {
+            "file_name": "Warstwa_1.png",
+            "uploaded_file": "85626932-217d-4a7a-b1ed-56a809d99d01.png"
+        },
+        "loginDisplayMode": "popup",
+        "viewTransition": "1"
+    },
+    "theme": []
+}

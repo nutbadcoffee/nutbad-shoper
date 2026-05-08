@@ -1,0 +1,19 @@
+{% macro featured_product_reviews(options) %}
+    {% from "@macros/star_score.twig" import star_score %}
+
+    {% if options.productId %}
+        {% set product = ObjectApi.getProduct(options.productId) %}
+        {% set reviewsSettings = ObjectApi.getProductReviewsSettings() %}
+
+        {% if reviewsSettings.isReviewingEnabled %}
+            <div class="featured-product__rating">
+                <div class="product-rating__stars product-rating__element">
+                    {{ star_score(product.rate, { numberOfStars: 5 }) }}
+                </div>
+
+                <span class="product-rating__score" aria-hidden="true">{{ product.rate|number_format(2) }}</span>
+                <span class="product-rating__number-of-votes" aria-hidden="true">({{ translate('Ratings') }}: {{ product.rateCount }} {{ translate('Reviews') }}: {{ product.comments.count }})</span>
+            </div>
+        {% endif %}
+    {% endif %}
+{% endmacro %}

@@ -1,0 +1,40 @@
+{% macro pagination_button(options, iconOptions) %}
+    {% from "@macros/icon.twig" import icon %}
+
+    {% set prevIconClassName = options.isPrev is defined ? 'pagination__icon-prev' : '' %}
+    {% set nextIconClassName = options.isNext is defined ? 'pagination__icon-next' : '' %}
+
+    {% set iconClassNames = iconOptions.iconClassNames|default([])|merge(['pagination__icon', nextIconClassName, prevIconClassName]) %}
+
+    <a
+        href="{{ options.href }}"
+        class="
+            btn
+            pagination__button
+            {% if options.isPrev %} btn_outline {% endif %}
+            {% if options.isNext %} btn_secondary {% endif %}
+            {% if options.isBoundaried %} pagination__button_secondary {% endif %}
+            {% if options.buttonTextLeft or options.buttonTextRight %} pagination__button_with-text {% endif %}
+            {{ options.classNames|join(' ') }}
+        "
+        {% if options.buttonAriaLabel %}aria-label="{{ options.buttonAriaLabel }}"{% endif %}
+    >
+        {% if options.srOnlyText %}<span class="sr-only">{{ options.srOnlyText }}</span>{% endif %}
+        {% if options.buttonTextLeft %}
+            <span class="pagination__button-text"> {{ options.buttonTextLeft }}</span>
+        {% endif %}
+
+        {% if iconOptions.iconName %}
+            {{
+                icon(iconOptions.iconName, {
+                    classNames: iconClassNames,
+                    ariaHidden: 'true'
+                })
+            }}
+        {% endif %}
+
+        {% if options.buttonTextRight %}
+            <span class="pagination__button-text">{{ options.buttonTextRight }}</span>
+        {% endif %}
+    </a>
+{% endmacro %}

@@ -1,0 +1,159 @@
+{% macro color_variant_option(options) %}
+    {% set variantOption = options.option %}
+    {% set numberOfVisibleColor = 15 %}
+    {% set bigColorItemsThreshold = 10 %}
+    {% set showSmallColorItems = variantOption.values.count > bigColorItemsThreshold %}
+    {% set shouldInitallyHideVariantOption = options.stockOptionsOrder > 1 and not options.hasSelectedValuesByDefault %}
+    {% set isStockOption = variantOption.isStockOption %}
+
+    {% set optionName = "option_#{variantOption.id}" %}
+
+    <color-variant-option
+        {% if isStockOption %}is-stock stock-order="{{ options.stockOptionsOrder }}"
+            {% if shouldInitallyHideVariantOption %}hidden{% endif %}
+        {% endif %}
+        order="{{ variantOption.order }}"
+        option-id="{{ variantOption.id }}"
+        option-name="{{ optionName }}"
+        {% if variantOption.isRequired %}required="true"{% endif %}
+        validation-name-label="{{ variantOption.name }}"
+        type="color"
+        class="control">
+            <div class="control__label">
+                <label class="label {% if variantOption.isRequired %}label_required{% endif %}">
+                    {% if variantOption.isRequired %}
+                        <span class="label__asterisk" aria-hidden="true">*</span>
+                    {% endif %}
+
+                    {{ variantOption.name }}<span hidden class="js__variant-option-value"></span>
+
+                    {% if not variantOption.isRequired %}
+                        <span class="label__optional">{{ translate('Optional') }}</span>
+                    {% endif %}
+                </label>
+            </div>
+
+            <div class="control__content">
+                <div class="control__element">
+                    <h-color-swatches-control {% if variantOption.isRequired %}required{% endif %} control-id="{{ variantOption.id }}" control-name="{{ optionName }}">
+                        {% if ObjectApi.getFeatureFlag("dev_visual_subcategories").isEnabled %}
+                            <h-show-more count="15">
+                                <h-color-swatches
+                                    dev-visual-subcategories
+                                    aria-label="{{ variantOption.name }}"
+                                    role="group"
+                                    validation-container
+                                    {% if showSmallColorItems %}class="color-swatches_s"{% endif %}
+                                >
+                                    {{ variantOption.values.setItemCountPerPage(variantOption.values.count) }}
+
+                                    {% for value in variantOption.values %}
+                                        {% set hasPriceModification = options.hasPriceModification and (value.isPriceModifier or value.isPercentagePriceModifier) %}
+
+                                        {% set hasIncrisingPriceModification =  hasPriceModification and value.priceModification.grossValue > 0 or value.percentagePriceModification > 0  %}
+
+                                        {% if value.isPriceModifier  %}
+                                            {% set formatPriceModification = options.showGrossPrice ? value.priceModification.formatGross : value.priceModification.formatNet %}
+                                        {% endif %}
+
+                                        {% if value.isPercentagePriceModifier %}
+                                            {% set formatPriceModification = value.formatPercentagePriceModification %}
+                                        {% endif %}
+
+                                        {% if hasPriceModification %}
+                                            {% set formatPriceModification = hasIncrisingPriceModification ? "+#{formatPriceModification}" : formatPriceModification %}
+                                        {% endif %}
+
+                                        {% set isValueUnavailable = isStockOption and not value.isAvailable and options.moduleConfig.showStockVariantOptionUnavailability %}
+
+                                        {% set isValueSelected = value.id in options.selectedOptionsValues %}
+
+                                        <h-hint show-more-item tabindex="-1" mouseonly>
+                                            <h-color-item
+                                                class="
+                                                    {% if showSmallColorItems %} color-item_s {% endif %}
+                                                "
+                                                {% if isValueUnavailable %}data-option-value-unavailable disabled{% endif %}
+                                                label="{{ variantOption.name }} {{ value.name }}"
+                                                value="{{ value.id }}"
+                                                color="{{ value.color }}"
+                                                data-option-name="{{ value.name }}"
+                                                {% if value.productImage %}data-option-value-product-image-url="{{  value.productImage.webpUrl }}"{% endif %}
+                                                {% if hasPriceModification %}data-option-value-price-modifier="{{ formatPriceModification }}"{% endif %}
+                                                {% if isValueSelected %}selected{% endif %}></h-color-item>
+
+                                                <h-hint-content>
+                                                    {{ value.name }} {% if hasPriceModification %} {{ formatPriceModification }} {% endif %}
+
+                                                    {% if isValueUnavailable %}
+                                                        ({{ translate('Unavailable') }})
+                                                    {% endif %}
+                                                </h-hint-content>
+                                        </h-hint>
+                                    {% endfor %}
+                                    <h-show-more-button class="link p_xs">{{ translate('Show all colors') }}</h-show-more-button>
+                                </h-color-swatches>
+                            </h-show-more>
+                        {% else %}
+                            <h-color-swatches
+                                number-of-visible-colors="{{ numberOfVisibleColor }}"
+                                aria-label="{{ variantOption.name }}"
+                                role="group"
+                                validation-container
+                                {% if showSmallColorItems %}class="color-swatches_s"{% endif %}
+                            >
+                                {{ variantOption.values.setItemCountPerPage(variantOption.values.count) }}
+
+                                {% for value in variantOption.values %}
+                                    {% set hasPriceModification = options.hasPriceModification and (value.isPriceModifier or value.isPercentagePriceModifier) %}
+
+                                    {% set hasIncrisingPriceModification =  hasPriceModification and value.priceModification.grossValue > 0 or value.percentagePriceModification > 0  %}
+
+                                    {% if value.isPriceModifier  %}
+                                        {% set formatPriceModification = options.showGrossPrice ? value.priceModification.formatGross : value.priceModification.formatNet %}
+                                    {% endif %}
+
+                                    {% if value.isPercentagePriceModifier %}
+                                        {% set formatPriceModification = value.formatPercentagePriceModification %}
+                                    {% endif %}
+
+                                    {% if hasPriceModification %}
+                                        {% set formatPriceModification = hasIncrisingPriceModification ? "+#{formatPriceModification}" : formatPriceModification %}
+                                    {% endif %}
+
+                                    {% set isValueUnavailable = isStockOption and not value.isAvailable and options.moduleConfig.showStockVariantOptionUnavailability %}
+
+                                    {% set isValueSelected = value.id in options.selectedOptionsValues %}
+
+                                    <h-hint tabindex="-1" mouseonly>
+                                        <h-color-item
+                                            class="
+                                                {% if showSmallColorItems %} color-item_s {% endif %}
+                                            "
+                                            {% if isValueUnavailable %}data-option-value-unavailable disabled{% endif %}
+                                            label="{{ variantOption.name }} {{ value.name }}"
+                                            value="{{ value.id }}"
+                                            color="{{ value.color }}"
+                                            data-option-name="{{ value.name }}"
+                                            {% if value.productImage %}data-option-value-product-image-url="{{  value.productImage.webpUrl }}"{% endif %}
+                                            {% if hasPriceModification %}data-option-value-price-modifier="{{ formatPriceModification }}"{% endif %}
+                                            {% if isValueSelected %}selected{% endif %}></h-color-item>
+
+                                            <h-hint-content>
+                                                {{ value.name }} {% if hasPriceModification %} {{ formatPriceModification }} {% endif %}
+
+                                                {% if isValueUnavailable %}
+                                                    ({{ translate('Unavailable') }})
+                                                {% endif %}
+                                            </h-hint-content>
+                                    </h-hint>
+                                {% endfor %}
+                            </h-color-swatches>
+                        {% endif %}
+                    </h-color-swatches-control>
+                </div>
+            </div>
+
+            <control-errors></control-errors>
+    </color-variant-option>
+{% endmacro %}

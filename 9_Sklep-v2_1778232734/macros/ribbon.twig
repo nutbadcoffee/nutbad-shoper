@@ -1,0 +1,15 @@
+{% macro ribbon(ribbonText, options) %}
+    {% if ribbonText %}
+        <span
+            class="
+                ribbon
+                {% if options.variant %} ribbon_{{options.variant}} {% endif %}
+                {% if options.roundedCorners %} ribbon_rounded-corners {% endif %}
+                {% if (not options.isRenderedInGroup) and (options.position) %} ribbon_{{options.position}} {% endif %}
+                {{ options.classNames|join(' ') }}
+            "
+        >
+            {{ ribbonText }}
+        </span>
+    {% endif %}
+{% endmacro %}

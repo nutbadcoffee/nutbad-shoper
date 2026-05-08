@@ -1,0 +1,5 @@
+{% macro section_title(title, options) %}
+    {% if title %}
+        <h1 class="section-title {{ options.cssClasses }}">{{ title }}</h1>
+    {% endif %}
+{% endmacro %}

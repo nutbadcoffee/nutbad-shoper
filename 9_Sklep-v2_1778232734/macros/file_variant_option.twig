@@ -1,0 +1,59 @@
+{% macro file_variant_option(options) %}
+    {% from "@macros/file_picker.twig" import file_picker %}
+
+    {% set variantOption = options.option %}
+
+    {% set controlName = options.name ?: "option_#{ variantOption.id }" %}
+    {% set controlId = options.id ?: "option_#{ variantOption.id }_#{ options.productId }" %}
+
+    <file-variant-option
+            product-id="{{ options.productId }}"
+            order="{{ variantOption.order }}"
+            option-id="{{ variantOption.id }}"
+            option-name="{{ controlName }}"
+            {% if variantOption.isRequired %}required="true"{% endif %}
+            validation-name-label="{{ variantOption.name }}"
+            type="file"
+            class="control">
+        <div class="control__label">
+            <label
+                class="label {% if variantOption.isRequired %}label_required{% endif %}"
+                for="{{ controlId }}"
+            >
+                {% if variantOption.isRequired %}
+                    <span class="label__asterisk" aria-hidden="true">*</span>
+                {% endif %}
+
+                {{ variantOption.name }}
+
+                {% if options.hasPriceModification %}
+                    <h-hint tabindex="0">
+                        <span class="color-neutral-700">({{ options.formatPriceModification }})</span>
+
+                        <h-hint-content>
+                            {{ translate('Selecting this option changes the price') }}:
+                            ({{ options.formatPriceModification }})
+                        </h-hint-content>
+                    </h-hint>
+                {% endif %}
+
+                {% if not variantOption.isRequired %}<span
+                        class="label__optional">{{ translate('Optional') }}</span>{% endif %}
+            </label>
+        </div>
+
+        <div class="control__content">
+            <div class="control__element">
+                {{ file_picker({
+                    id: controlId,
+                    name: controlName,
+                    required: variantOption.isRequired,
+                    labelText: translate('Upload file'),
+                    removeButtonText: translate('Remove file')
+                }) }}
+            </div>
+        </div>
+
+        <control-errors></control-errors>
+    </file-variant-option>
+{% endmacro %}

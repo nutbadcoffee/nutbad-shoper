@@ -1,0 +1,30 @@
+{% macro icon(name, options = {}) %}
+    {% set iconSize = options.size ? "icon_#{options.size}" : "" %}
+    {% set iconFilled = options.filled ? "icon_filled" : "" %}
+    {% set iconNoStroke = options.noStroke ? "icon_no-stroke" : "" %}
+    {% set iconClickable = options.clickable ? "icon_clickable" : "" %}
+
+    {% if ObjectApi.getFeatureFlag("dev_system_icons").isEnabled %}
+        {% set defaultIconsPath = systemConfig.systemIcons.paths.original ?? '/assets/img/icons/symbol-defs.svg'  %}
+        {% set src = options.src ?? defaultIconsPath %}
+    {% else %}
+        {% set src = options.src ?? '/assets/img/icons/symbol-defs.svg' %}
+    {% endif %}
+
+    <svg class="
+            icon
+            {{ iconSize }}
+            {{ iconFilled }}
+            {{ iconNoStroke }}
+            {{ iconClickable }}
+            {% if options.variant %} icon_{{options.variant}} {% endif %}
+            {{ options.classNames|join(' ') }}
+        "
+        {% if options.title %}title="{{ options.title }}"{% endif %}
+        {% if options.ariaLabel %}aria-label="{{ options.ariaLabel }}"{% endif %}
+        {% if options.ariaHidden %}aria-hidden="{{ options.ariaHidden }}"{% endif %}
+        {% if options.focusable %}tabindex="0"{% endif %}
+    >
+        <use xlink:href="{{src}}#{{name}}"></use>
+    </svg>
+{% endmacro %}

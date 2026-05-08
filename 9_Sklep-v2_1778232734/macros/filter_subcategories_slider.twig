@@ -1,0 +1,62 @@
+{% macro filter_subcategories_slider(filters, options) %}
+    {% from "@macros/slider.twig" import slider %}
+    {% from "@macros/icon.twig" import icon %}
+
+    {%
+        set settings = {
+            "mountOnConnectedCallback": true,
+            "autoWidth:": true,
+            "perPage": 1,
+            "perMove": 1,
+            "arrows": false,
+            "pagination": false,
+            "hasArrowsOnMobile": false,
+            "gap": "0.5rem"
+        }
+    %}
+
+    {% if filters.categoriesFilter  %}
+        {% set categories = filters.categoriesFilter.values|filter(category => category.name != filters.categoriesFilter.current.name) %}
+
+        {% if options.shouldHideEmptySubcategories %}
+            {% set categories = categories|filter(category => category.counter != 0) %}
+        {% endif %}
+
+        <h-slider
+                id="slider-{{ options.instanceId }}"
+                class="slider splide"
+                settings="{{ settings | json_encode }}"
+        >
+            <div class="splide__track">
+                <ul class="splide__list filter-subcategories__slider">
+                    {% if filters.categoriesFilter.parent %}
+                        <li class="splide__slide">
+                            <a class="btn btn_secondary btn_xs" href="{{ filters.categoriesFilter.parent.urlWithFilters }}">
+                                {{
+                                    icon('icon-chevron-left', {
+                                        size: 'm',
+                                        classNames: ['btn__icon', 'btn__icon_left']
+                                    })
+                                }}
+
+                                {{ filters.categoriesFilter.parent.name }}
+                            </a>
+                        </li>
+                    {% endif %}
+
+                    {% for category in categories %}
+                        <li class="splide__slide">
+                            <a class="btn btn_outline btn_xs" href="{{ category.urlWithFilters }}">
+                                {{ category.name }}
+
+                                {% if filters.categoriesFilter.hasCounters and category.counter and options.showSubcategoryCounters %}
+                                    <span class="filters__category-link-counter ml-xs-1">{{ category.counter }}</span>
+                                {% endif %}
+                            </a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </h-slider>
+    {% endif %}
+{% endmacro %}

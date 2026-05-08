@@ -1,0 +1,5 @@
+{% macro page_title(title, classNames) %}
+    <h1 {% if classNames %}class="{{ classNames|join(' ') }}"{% endif %}>
+        {{ title }}
+    </h1>
+{% endmacro %}

@@ -1,0 +1,11 @@
+{% macro price_unit(price, label = '', classNames = {}) %}
+   {% from "@macros/price_base.twig" import price_base %}
+
+   {{
+      price_base(price, label, {
+         price: 'price_xs',
+         priceValue: 'price__value_secondary js__unit-price',
+         priceLabel: classNames.priceLabel
+      })
+   }}
+{% endmacro %}

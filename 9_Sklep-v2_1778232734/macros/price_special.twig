@@ -1,0 +1,18 @@
+{% macro price_special(price, label = '', classNames = {})  %}
+    {% from "@macros/icon.twig" import icon %}
+
+    {{
+        icon('icon-percent', {
+            classNames: ['icon_promo', classNames.iconSize, 'price__special-offer-icon'],
+            ariaHidden: 'true'
+        })
+    }}
+
+    <div class="price {{ classNames.price }}">
+        {% if label %}
+            <span class="price__label {{ classNames.priceLabel }}">{{ label }}</span>
+        {% endif %}
+
+        <span class="price__value price__value_special {{ classNames.priceValue }}">{{ price }}</span>
+    </div>
+{% endmacro %}

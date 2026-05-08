@@ -1,0 +1,19 @@
+{% macro slider_arrow_down(options) %}
+    {% from "@macros/icon.twig" import icon %}
+
+    <div class="slider__arrow slider__arrow_down {{ options.class }}">
+        <button class="
+            splide__arrow splide__arrow--next 
+            {% if options.alignment %}
+                slider__arrow_centered-with-{{ options.alignment }}
+                slider__arrow_centered-with-{{ options.alignment }}-down
+            {% endif %}
+        ">      
+            {{ icon('icon-chevron-down', {
+                size: 'l',
+                title: options.title,
+                ariaHidden: true
+            }) }}
+        </button>
+    </div>
+{% endmacro %}

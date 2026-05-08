@@ -1,0 +1,23 @@
+{% macro video(src, options) %}
+
+    {% if options.video_type == 'self-hosted' %}
+
+        <h-video
+            src="{{ src }}"
+            instance-id="{{ options.instanceId }}"
+            settings="{{ options|json_encode|e('html_attr') }}"
+        >
+        </h-video>
+
+    {% elseif options.video_type == 'youtube' %}
+
+        <h-yt-video
+            src="{{ src }}"
+            instance-id="{{ options.instanceId }}"
+            settings="{{ options|json_encode|e('html_attr') }}"
+        >
+        </h-yt-video>
+
+    {% endif %}
+
+{% endmacro %}

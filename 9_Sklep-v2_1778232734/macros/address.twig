@@ -1,0 +1,43 @@
+{% macro address(address) %}
+    {% set contactFormUrlFeatureFlag = ObjectApi.getFeatureFlag('dev_gpsr_contact_form_url').isEnabled %}
+
+    <address class="font_size-m font_normal mb-xs-2">
+        {% if address.name %}
+            <p class="address-line p p_no-margin"><strong>{{ address.name }}</strong></p>
+        {% endif %}
+        {% if address.addressLine1 %}
+            <p class="address-line p p_no-margin">{{ address.addressLine1 }}</p>
+        {% endif %}
+        {% if address.addressLine2 %}
+            <p class="address-line p p_no-margin">{{ address.addressLine2 }}</p>
+        {% endif %}
+        {% if address.zipCode or address.city or address.country.name %}
+            <p class="address-line p p_no-margin">{% if address.zipCode %}{{ address.zipCode }} {% endif %}{% if address.city %}{{ address.city }}{% endif %}{% if address.country.name %}, {{ address.country.name }}{% endif %}</p>
+        {% endif %}
+    </address>
+
+    {% if address.phoneNumber or address.email or (contactFormUrlFeatureFlag and address.contactFormUrl) %}
+        <p class="font_size-m">
+            {% if address.phoneNumber %}
+                <a href="tel:{{ address.phoneNumber }}" class="link link_regular link_no-underline d-block">{{ address.phoneNumber }}</a>
+            {% endif %}
+            {% if address.email %}
+                <a href="mailto:{{ address.email }}" class="link link_regular link_no-underline">{{ address.email }}</a>
+            {% endif %}
+            {% if contactFormUrlFeatureFlag %}
+                {% if address.contactFormUrl %}
+                    <a
+                        href="{{ address.contactFormUrl }}"
+                        title="{{ translate('Report a product safety issue') }}. {{ translate('The form on the manufacturer\'s website will open in a new tab') }}."
+                        aria-label="{{ translate('Report a product safety issue') }}. {{ translate('The form on the manufacturer\'s website will open in a new tab') }}."
+                        class="link link_regular d-block"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        {{ translate('Report a product safety issue') }}
+                    </a>
+                {% endif %}
+            {% endif %}
+        </p>
+    {% endif %}
+{% endmacro %}

@@ -1,0 +1,14 @@
+{% macro modal_header(title, options) %}
+    {% from "@macros/icon.twig" import icon %}
+
+    <h-modal-header class="mb-xs-2">
+        <h2 class="h2 modal__title {{ options.cssClasses }}">{{ title }}</h2>
+
+        <h-modal-close aria-label="{{ translate('Close window') }}" class="btn btn_icon">
+            {{ icon('icon-x', {
+                size: 'l',
+                classNames: ['btn__icon']
+            }) }}
+        </h-modal-close>
+    </h-modal-header>
+{% endmacro %}

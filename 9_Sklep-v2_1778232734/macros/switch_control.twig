@@ -1,0 +1,24 @@
+{% macro switch_control(options) %}
+    <div class="switch__control">
+        <input
+            type="checkbox"
+            id="{{ options.id }}"
+            name="{{ options.name }}"
+
+            {% if options.value is defined %}
+                value="{{ options.value }}"
+            {%  endif %}
+
+            class="switch__input"
+
+            {% if options.checked %}checked{% endif %}
+            {% if options.required %}required{% endif %}
+            {% if options.hidden %}hidden{% endif %}
+            {% if options.readonly %}readonly{% endif %}
+            {% if options.disabled %}disabled{% endif %}/>
+
+        <label
+            class="switch__label"
+            for="{{ options.id }}"></label>
+    </div>
+{% endmacro %}

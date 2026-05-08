@@ -1,0 +1,13 @@
+{% macro radio_variant_option_label(options) %}
+    {{ options.name }}
+
+    {% if options.formatPriceModification %}
+        <h-hint tabindex="0">
+            <span class="color-neutral-700">({{ options.formatPriceModification }})</span>
+
+            <h-hint-content>
+                {{ translate('Selecting this option changes the price') }}: ({{ options.formatPriceModification }})
+            </h-hint-content>
+        </h-hint>
+    {% endif %}
+{% endmacro %}

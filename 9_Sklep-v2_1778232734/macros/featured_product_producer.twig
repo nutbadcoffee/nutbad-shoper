@@ -1,0 +1,16 @@
+{% macro featured_product_producer(options) %}
+    {% from "@macros/product_producer.twig" import product_producer %}
+
+    {% if options.productId %}
+        {% set product = ObjectApi.getProduct(options.productId) %}
+
+        <div class="featured-product__producer">
+            {{
+                product_producer(product, {
+                    "display": options.producerDisplay,
+                    "moveTo": options.producerMoveTo
+                })
+            }}
+        </div>
+    {% endif %}
+{% endmacro %}

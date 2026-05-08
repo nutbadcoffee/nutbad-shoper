@@ -1,0 +1,7 @@
+{% macro textarea(options) %}
+    {% from "@macros/textarea_control.twig" import textarea_control %}
+
+    <div class="textarea {% if options.error %}textarea_error{% endif %} {% if options.disabled %}textarea_disabled{% endif %}">
+        {{ textarea_control(options) }}
+    </div>
+{% endmacro %}

@@ -1,0 +1,59 @@
+{% macro active_filter_tags(activeFilters, options) %}
+    {% from "@macros/icon.twig" import icon %}
+
+    <div class="filters-horizontal__active-filters tag__group">
+        <h3
+            class="sr-only"
+            tabindex="-1"
+            {% if options.activeFiltersHeaderId %}id="{{ options.activeFiltersHeaderId }}"{% endif %}
+        >
+            {{ translate('Active filters') }}
+        </h3>
+
+        {% for activeFilter in activeFilters %}
+            {% if activeFilter.name == 'pricefrom' %}
+                {% set activeFilterLabel = "#{translate('Price from')}:" %}
+            {% elseif activeFilter.name == 'priceto' %}
+                {% set activeFilterLabel = "#{translate('Price up to')}:" %}
+            {% else %}
+                {% set activeFilterLabel = "#{activeFilter.label}:" %}
+            {% endif %}
+
+            {% set currency = activeFilter.name == 'pricefrom' or activeFilter.name == 'priceto' ? options.currency.symbol : '' %}
+
+            {% set fullFilterName = "#{activeFilterLabel} #{activeFilter.userValue} #{currency}" %}
+
+            <a
+                href="{{ activeFilter.urlWithFilterValueRemoved }}"
+                class="tag tag_info link link_no-underline"
+                aria-label="{{ translate('Applied filter %s, clear filter', fullFilterName) }}"
+                {% if options.contextId %}
+                    context-target-id="{{ options.contextId }}"
+                    context-keeper
+                {% endif %}
+            >
+                <span class="color_secondary" aria-hidden="true">{{ activeFilterLabel }}</span>
+
+                {{ activeFilter.userValue }}
+
+                {{ currency }}
+
+                {{ icon('icon-x', {
+                    size: 'm',
+                    classNames: '',
+                    ariaHidden: 'true'
+                }) }}
+            </a>
+        {% endfor %}
+
+        <a class="filters__clear-link" href="{{ options.baseUrl }}">
+            {{ icon('icon-x', {
+                size: 'm',
+                classNames: 'icon_link',
+                ariaHidden: 'true'
+            }) }}
+
+            {{ translate('Clear filters') }}
+        </a>
+    </div>
+{% endmacro %}

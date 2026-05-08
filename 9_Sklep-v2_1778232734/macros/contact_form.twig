@@ -1,0 +1,147 @@
+{% macro contact_form(options) %}
+    {% from "@macros/control_checkbox.twig" import control_checkbox %}
+    {% from "@macros/control_input.twig" import control_input %}
+    {% from "@macros/control_textarea.twig" import control_textarea %}
+    {% from "@macros/control_select.twig" import control_select %}
+    {% from "@macros/header.twig" import header %}
+
+    {% set additionalFields = ObjectApi.getContactAdditionalFields() %}
+
+    {%
+        set contactFormOptions = ({
+            title: translate('Contact form'),
+            shouldDisplayNameField: 1,
+            shouldDisplaySubjectField: 1,
+            shouldDisplayAdditionalFields: 1
+        })|merge(options|default({}))
+    %}
+
+    <div class="contact-form">
+        {{ 
+            header({
+                level: 'h2',
+                content: contactFormOptions.title,
+                hasUnderline: true,
+                classNames: 'contact-form__header'
+            })
+        }}
+
+        {% if contactFormOptions.shouldDisplayDescription %}
+            <div class="contact-form__description">{{ contactFormOptions.description }}</div>
+        {% endif %}
+
+        <div class="form__additional-info" aria-hidden="true">
+            <i>
+                {{ translate('Required fields are marked with') }} -
+                <span class="form__additional-info_secondary">*</span>
+            </i>
+        </div>
+
+        <contact-form module-instance-id="{{ options.instanceId }}">
+            <div slot="form">
+                {% if contactFormOptions.shouldDisplayNameField %}
+                    {{
+                        control_input({
+                            name: 'name',
+                            label: translate('First and last name'),
+                            id: 'contact-name',
+                            classNames: 'contact-form__input'
+                        })
+                    }}
+                {% endif %}
+
+                {{
+                    control_input({
+                        name: 'email',
+                        label: translate('E-mail address'),
+                        id: 'contact-email',
+                        controlValidators: {
+                            required: true,
+                            email: true
+                        },
+                        type: 'email',
+                        classNames: 'contact-form__input'
+                    })
+                }}
+
+                {% if contactFormOptions.shouldDisplaySubjectField %}
+                    {{
+                        control_input({
+                            name: 'subject',
+                            label: translate('Subject'),
+                            id: 'contact-subject',
+                            classNames: 'contact-form__input'
+                        })
+                    }}
+                {% endif %}
+
+                {{
+                    control_textarea({
+                        name: 'content',
+                        label: translate('Message'),
+                        id: 'contact-content',
+                        placeholder: translate("Enter your message"),
+                        classNames: 'contact-form__input',
+                        controlValidators: {
+                            required: true
+                        }
+                    })
+                }}
+
+                {% if additionalFields.count > 0 and contactFormOptions.shouldDisplayAdditionalFields %}
+                    {% for field in additionalFields %}
+                        {% if field.isInfo %}
+                            <p>{{ field.name|raw }}</p>
+                        {% elseif field.isCheckbox %}
+                            {{
+                                control_checkbox({
+                                    id: field.id,
+                                    name: "additional_#{ field.id }",
+                                    label: {
+                                        content: field.name
+                                    },
+                                    checked: field.isChecked,
+                                    required: field.isRequired,
+                                    hidden: field.isHidden,
+                                    value: '1'
+                                })
+                            }}
+                        {% elseif field.isText or field.isHidden %}
+                            {{
+                                control_input({
+                                    name: "additional_#{ field.id }",
+                                    label: field.name,
+                                    id: field.id,
+                                    controlValidators: {
+                                        required: field.isRequired,
+                                        hidden: field.isHidden,
+                                    },
+                                    type: field.isHidden ? 'hidden' : 'text'
+                                })
+                            }}
+                        {% elseif field.isSelect %}
+                            {{
+                                control_select({
+                                    name: "additional_#{ field.id }",
+                                    label: field.name,
+                                    id: field.id,
+                                    required: field.isRequired,
+                                    hidden: field.isHidden,
+                                    options: field.options
+                                })
+                            }}
+                        {% endif %}
+                    {% endfor %}
+                {% endif %}
+
+                <flash-messenger class="flash-messenger control" name="contact-form-{{ options.instanceId }}"></flash-messenger>
+
+                <div class="grid__row grid__row_xs-hright mb-xs-4">
+                    <div class="grid__col grid__col_xs-12">
+                        <button type="submit" class="btn btn_primary contact-form__button">{{ translate('Send') }}</button>
+                    </div>
+                </div>
+            </div>
+        </contact-form>
+    </div>
+{% endmacro %}

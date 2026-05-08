@@ -1,0 +1,66 @@
+{% macro featured_product_actions(options) %}
+    {% from "@macros/product_actions.twig" import product_actions %}
+    {% from "@macros/product_availability.twig" import product_availability %}
+    {% from "@macros/product_quantity.twig" import product_quantity %}
+
+    {% if options.productId %}
+        {% set globalPricesSettings = ObjectApi.getProductPricesSettings() %}
+        {% set basketSettings = ObjectApi.getBasketSettings() %}
+        {% set product = ObjectApi.getProduct(options.productId) %}
+        {% set shouldShowProductQuantity = options.isProductQuantityVisible and isBuyingAvailable %}
+
+        {% if options.shouldDisplayAvailability and basketSettings.isBuyingEnabled %}
+            {% set productAvailabilityClassNames = shouldShowProductQuantity ?: 'featured-product__availability_flex' %}
+            <div class="featured-product__availability">
+                {{ product_availability(product, {
+                    classNames: productAvailabilityClassNames
+                }) }}
+            </div>
+        {% endif %}
+
+        <div class="featured-product__actions">
+            {% set quantityInstanceId = 'product-quantity-' ~ options.moduleInstance %}
+
+            {% set hasMultipleVariants = not product.hasOnlyDefaultVariant %}
+            {% set isBuyingAvailable = (product.isAvailable and basketSettings.isBuyingEnabled) or hasMultipleVariants %}
+
+
+            {% if shouldShowProductQuantity %}
+                <auth-controller class="featured-product__quantity-actions">
+                    <div slot="logged-in" hidden>
+                        {{ product_quantity(product, { instanceId: options.moduleInstance }) }}
+                    </div>
+                    <div slot="logged-out">
+                        {% if globalPricesSettings.showPricesToUnregistered %}
+                            {{ product_quantity(product, { instanceId: quantityInstanceId }) }}
+                        {% endif %}
+                    </div>
+                </auth-controller>
+            {% endif %}
+
+            <div class="featured-product__buy-show-actions">
+                {% if product.isBundle and product.bundle.hasItemWithNotStockOption %}
+                    <product-link id="{{ product.id }}" name="{{ product.name }}" price="{{ product.price.grossValue }}"
+                                  producer="{{ product.producer.name }}"
+                                  category="{{ product.category.name }}" currency="{{ product.price.currency }}"
+                                  list="{{ options.instanceId }}">
+                        <a href="{{ product.url }}">
+                            <button class="btn btn_s btn_primary">
+                                {{ translate('View product') }}
+                            </button>
+                        </a>
+                    </product-link>
+                {% else %}
+                    {{
+                        product_actions({
+                            productId: options.productId,
+                            instanceId: moduleInstance,
+                            shouldDisplayAddToBasketButton: options.shouldDisplayAddToBasketButton,
+                            shouldDisplayAddToFavouritesIcon: options.shouldDisplayAddToFavouritesIcon
+                        })
+                    }}
+                {% endif %}
+            </div>
+        </div>
+    {% endif %}
+{% endmacro %}

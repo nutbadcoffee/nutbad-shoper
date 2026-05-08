@@ -1,0 +1,94 @@
+{% macro blog_article_tile(blogArticle, options) %}
+    {% from "@macros/image.twig" import image %}
+    {% from "@macros/icon.twig" import icon %}
+
+    {% set shouldShowImage = options.shouldShowImage and blogArticle.image %}
+
+    <article
+        class="
+            article
+            masonry-grid__item
+            {{ options.className }}
+            {% if not blogArticle.tags|length > 0 %} article_no-tags {% endif %}
+        "
+    >
+        {% if shouldShowImage %}
+            <a href="{{ blogArticle.url }}" aria-label="{{ translate('Go to entry') }} {{ blogArticle.name }}">
+                {{
+                    image({
+                        img: {
+                            src: blogArticle.image,
+                            class: "article__image",
+                            loading: 'lazy',
+                            alt: ""
+                        }
+                    })
+                }}
+            </a>
+        {% endif %}
+
+        <section
+            class="
+                article__main-section
+                {% if not options.shouldShowTags %} article__main-section_full-padding {% endif %}
+                {% if not shouldShowImage %} article__main-section_no-image {% endif %}
+            "
+        >
+            <header class="article__header">
+                {% if options.shouldShowCategory and blogArticle.categories|length > 0 %}
+                    <a
+                        href="{{ blogArticle.categories[0].url }}"
+                        class="article__category overline mb-xs-0"
+                        aria-label="{{ translate('Category') }} {{ blogArticle.categories[0].name }}"
+                    >
+                        {{ blogArticle.categories[0].name|slice(0, 30) }}
+                    </a>
+                {% endif %}
+                
+                {% if options.shouldShowAuthor %}
+                    <span class="article__author">{{ blogArticle.author|slice(0, 30) }}</span>
+                {% endif %}
+                
+                {% if options.shouldShowDate %}
+                    <span aria-label="{{ translate('Added') }} {{ blogArticle.createdAt }}" class="article__date">{{ blogArticle.createdAt }}</span>
+                {% endif %}
+                
+                {% if options.shouldShowCommentsQuantity %}
+                    <a href="{{ blogArticle.url }}#comments-section" class="article-comments">
+                        <span class="article-comments__quantity">{{ blogArticle.comments|length }}</span>
+                        {{
+                            icon('icon-message-square', {
+                                classNames: ['article-comments__icon']
+                            })
+                        }}
+                    </a>
+                {% endif %}
+                
+            </header>
+
+            <a href="{{ blogArticle.url }}" class="link link_secondary link_no-underline">
+                <h3 class="article__title">
+                    {{ blogArticle.name }}
+                </h3>
+            </a>
+
+            {% if options.shouldShowShortContent %}
+                <div class="article__content fr-view">{{ blogArticle.shortContent|raw }}</div>
+            {% endif %}
+
+            <a href="{{ blogArticle.url }}" class="article__link link" aria-label="{{ translate('Read more') }} {{ blogArticle.name }}">{{ translate('Read more') }}</a>
+
+            
+        </section>
+
+        {% if options.shouldShowTags and blogArticle.tags|length > 0 %}
+            <div class="article-tags">
+                <div class="article-tags__content">
+                    {% for tag in blogArticle.tags|slice(0, 10) %}
+                        <a href="{{ tag.url }}" class="article-tags__tag tag tag_interactive">{{ tag.name }}</a>
+                    {% endfor %}
+                <div>
+            </div>
+        {% endif %}
+    </article>
+{% endmacro %}

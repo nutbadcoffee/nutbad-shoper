@@ -1,0 +1,15 @@
+{% macro input_copy_button(options) %}
+    {% from "@macros/icon.twig" import icon %}
+
+    <h-input-copy-button
+        input-id="{{ options.inputId }}"
+        input-text-success="{{ options.inputTextSuccess }}"
+        class="input__copy-btn"
+    >
+        <span slot="copy-pending">{{ options.copyPendingText }}</span>
+
+        <div slot="copy-success" class="d-flex">
+            {{ icon('icon-check', { classNames: ['icon_success'] }) }}
+        </div>
+    </h-input-copy-button>
+{% endmacro %}

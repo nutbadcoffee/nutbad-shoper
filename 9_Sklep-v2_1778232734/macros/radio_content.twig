@@ -1,0 +1,30 @@
+{% macro radio_content(options) %}
+    <div class="radio__content">
+        {% if options.hintContent %}
+            <h-hint>
+                <label
+                    class="label"
+                    tabindex="0"
+                    for="{{ options.id }}">
+                        {{ options.label }}
+                </label>
+
+                <h-hint-content>
+                    {{ options.hintContent }}
+                </h-hint-content>
+            </h-hint>
+        {% else %}
+            <label
+                class="label"
+                for={{ options.id }}>
+                    {{ options.label }}
+            </label>
+        {% endif %}
+
+        {% if options.description %}
+            <div class="radio__description">
+                {{ options.description }}
+            </div>
+        {% endif %}
+    </div>
+{% endmacro %}

@@ -1,0 +1,35 @@
+{% macro checkbox_control(options) %}
+    <div class="checkbox__control">
+        <input
+            type="checkbox"
+            id="{{ options.id }}"
+            name="{{ options.name }}"
+
+            {% if options.value is defined %}
+                value="{{ options.value }}"
+            {%  endif %}
+
+            autocomplete="off"
+            class="checkbox__input {% if options.partiallyChecked %}checkbox__input_partially-checked{% endif %}"
+
+            {% if options.checked %}checked{% endif %}
+            {% if options.hidden %}hidden{% endif %}
+            {% if options.readonly %}readonly{% endif %}
+            {% if options.disabled %}disabled{% endif %}
+
+            {% if options.required %}aria-required="true"{% endif %}
+
+            {% if options.ariaDescribedBy %}aria-describedby="{{ options.ariaDescribedBy  }}"{% endif %}
+            aria-invalid="{{ options.error ? 'true' : 'false' }}"
+
+            {% if options.ariaLabel %}aria-label="{{ options.ariaLabel }}"{% endif %}
+
+            {% for propName, propValue in options.dataAttributes %}
+                data-{{ propName }}="{{ propValue }}"
+            {% endfor %}/>
+
+        <label
+            class="checkbox__label"
+            for="{{ options.id }}"></label>
+    </div>
+{% endmacro %}

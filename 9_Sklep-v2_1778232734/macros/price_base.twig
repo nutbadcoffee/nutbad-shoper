@@ -1,0 +1,9 @@
+{% macro price_base(price, label = '', classNames = {})  %}
+    <div class="price {{ classNames.price }}">
+        {% if label %}
+            <span class="price__label {{ classNames.priceLabel }}">{{ label }}</span>
+        {% endif %}
+
+        <span class="price__value {{ classNames.priceValue }}">{{ price }}</span>
+    </div>
+{% endmacro %}

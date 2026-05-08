@@ -1,0 +1,35 @@
+{% macro dropdown_button(content, options) %}
+    {% from "@macros/icon.twig" import icon %}
+
+    {% set hasIcon = options.iconLeft or options.iconRight %}
+
+    <h-dropdown
+        class="dropdown-button {{ options.classNames|join(' ') }}"
+        name="dropdown-button-{{ options.name }}"
+        {% if options.mobilePosition %} mobile-position="{{ options.mobilePosition }}" {% endif %}
+    >
+        <h-dropdown-toggler>
+            <button class="{{ html_classes('dropdown-button__toggler', {
+                'btn-icon btn-icon_s btn-icon_outline': hasIcon,
+                'btn btn_s btn_outline': not hasIcon
+            }) }}">
+                {% if options.iconLeft %}
+                    {{ icon(options.iconLeft, {
+                        classNames: ['btn__icon', 'btn__icon_left']
+                    }) }}
+                {% endif %}
+
+                {{ content.title }}
+
+                {% if options.iconRight %}
+                    {{ icon(options.iconRight, {
+                        classNames: ['btn__icon', 'btn__icon_right']
+                    }) }}
+                {% endif %}
+            </button>
+        </h-dropdown-toggler>
+        <h-dropdown-content class="dropdown-button__content dropdown__content_right {{ options.contentClassNames|join(' ') }}">
+            {{ content.main }}
+        </h-dropdown-content>
+    </h-dropdown>
+{% endmacro %}

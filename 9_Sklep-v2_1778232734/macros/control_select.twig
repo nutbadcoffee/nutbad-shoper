@@ -1,0 +1,50 @@
+{% macro control_select(options) %}
+    {% set selectErrorClass = options.error ? 'select_error' : '' %}
+    {% set selectDisabledClass = options.disabled ? 'select_disabled' : '' %}
+
+    <control-connector
+        class="control {% if options.noMargin %} control_no-margin {% endif %}"
+        {% if options.hidden %} hidden {% endif %}
+        {% if options.required %}required{% endif %}
+    >
+        <h-control>
+            <h-control-label class="control__label">
+                <label
+                    class="select__title label {% if options.required %} label_required {% endif %}"
+                    for="{{ options.id }}"
+                    id="{{ options.id }}-label"
+                >
+                    {% if options.required %}
+                        <span class="label__asterisk" aria-hidden="true">*</span>
+                    {% endif %}
+
+                    {{ options.label }}
+                </label>
+            </h-control-label>
+
+            <h-control-content class="control">
+                <h-control-element class="control__element">
+                    <h-select
+                        class="select"
+                        control-name="{{ options.name }}"
+                        control-id="{{ options.id }}"
+                        class="{{ selectErrorClass }} {{ selectDisabledClass }}"
+                        {% if options.disabled %} disabled {% endif %}
+                        no-deselect
+                        assistive-title-id="{{ options.id }}-label"
+                    >
+                        <h-select-toggler class="select-toggler" aria-labelledby="{{ options.id }}-label"></h-select-toggler>
+
+                        {% for option in options.options %}
+                            <h-option value="{{ option.id }}" id="{{ option.id }}" {% if option.id in options.value %}selected{% endif %}>
+                                <h-option-content>{{ option.name }}</h-option-content>
+                            </h-option>
+                        {% endfor %}
+                    </h-select>
+                </h-control-element>
+
+                <control-errors></control-errors>
+            </h-control-content>
+        </h-control>
+    </control-connector>
+{% endmacro %}

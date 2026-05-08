@@ -1,0 +1,57 @@
+{% macro loyalty_product_price(product, options) %}
+    {% from "@macros/price_product_regular.twig" import price_product_regular %}
+
+    <div class="product-price loyalty-product-price">
+        {% if product.loyaltyPrice %}
+            <div class="product-price__loyalty-price loyalty-product-price__loyalty-price" aria-label="{{ translate('Price')}} {{ product.loyaltyPrice }}{% if product.exchangePrice %} + {{ product.exchangePrice }} {% endif %}">
+                {{ price_product_regular(product.loyaltyPrice) }}
+
+                {% if product.exchangePrice %} {{ price_product_regular("+ #{product.exchangePrice}") }} {% endif %}
+            </div>
+        {% endif %}
+
+        {% if options.showPriceOutsideLoyaltyProgram %}
+            <div
+                class="
+                    product-price__price-outside-loyalty-program
+                    loyalty-product-price__price-outside-loyalty-program
+                "
+            >
+                <div class="price price_s">
+                    <span class="price__label">
+                        {{ translate('Product price outside the loyalty program') }}{% if not options.showLoyaltyTaxInfo %}:{% endif %}
+
+                        {% if options.showLoyaltyTaxInfo %}
+                            <span class="p_xs" aria-label="{{ translate('incl. %s VAT', product.priceFormatTax ) }}">
+                                <span aria-hidden="true"> {{ translate('incl.') }} </span>
+                                <span class='js__price-vat-value' aria-hidden="true">{{ product.priceFormatTax }}</span>
+                                <span aria-hidden="true">VAT</span>
+                            </span>
+                        {% endif %}
+                    </span>
+
+                    <span class="price__value js__price-outside-loyalty-program">
+                        {{ product.priceOutsideLoyaltyProgram }}
+                    </span>
+                </div>
+
+                <a class="link p_s product-price__price-outside-loyalty-program-link" href="{{ product.url }}">
+                    {{ translate('Go to product') }}
+                </a>
+            </div>
+        {% endif %}
+
+        {% if options.showPriceWithoutShippingCostInfo %}
+            <p
+                class="
+                    p_no-margin
+                    p_s
+                    product-price__shipping-cost-info
+                    loyalty-product-price__shipping-cost-info
+                "
+            >
+                {{ translate('Shipping costs are not included in the price.') }}
+            </p>
+        {% endif %}
+    </div>
+{% endmacro %}

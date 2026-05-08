@@ -1,0 +1,32 @@
+{% macro featured_product_ribbons(options) %}
+    {% from "@macros/ribbon_group.twig" import ribbon_group %}
+
+    {% if options.productId %}
+        {% set product = ObjectApi.getProduct(options.productId) %}
+
+        {% if product.hasSpecialOffer %}
+            {% set promoProductRibbon =  {
+                text: translate('Deal'),
+                options: {
+                    variant: 'primary',
+                    classNames: 'ribbon_promo'
+                }
+            } %}
+        {% endif %}
+
+        {% if product.isNew %}
+            {% set newProductRibbon =  {
+                text: translate('New Product'),
+                options: {
+                    classNames: 'ribbon_new'
+                }
+            } %}
+        {% endif %}
+
+        {% if promoProductRibbon or newProductRibbon %}
+            <div class="featured-product__ribbons">
+                {{ ribbon_group([promoProductRibbon, newProductRibbon]) }}
+            </div>
+        {% endif %}
+    {% endif %}
+{% endmacro %}

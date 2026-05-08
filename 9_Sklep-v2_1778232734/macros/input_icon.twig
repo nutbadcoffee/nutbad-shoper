@@ -1,0 +1,7 @@
+{% macro input_icon(iconName) %}
+    {% from "@macros/icon.twig" import icon %}
+
+    {{ icon(iconName, {
+        classNames: ['input__icon']
+    }) }}
+{% endmacro %}

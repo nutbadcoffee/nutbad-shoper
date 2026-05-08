@@ -1,0 +1,15 @@
+{% macro masonry_grid(itemsList, options) %}
+    <div class="
+            masonry-grid
+            masonry-grid_l
+            masonry-grid_xs-{{ options.grid.phoneItemsCountPerRow }}
+            masonry-grid_sm-{{ options.grid.smallTabletItemsCountPerRow }}
+            masonry-grid_md-{{ options.grid.tabletItemsCountPerRow }}
+            masonry-grid_lg-{{ options.grid.laptopItemsCountPerRow }}
+            masonry-grid_xxl-{{ options.grid.desktopItemsCountPerRow }}
+            {{ options.classNames|join(' ') }}
+        "
+    >
+        {{ itemsList }}
+    </div>
+{% endmacro %}

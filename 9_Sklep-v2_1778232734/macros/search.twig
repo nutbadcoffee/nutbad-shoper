@@ -1,0 +1,123 @@
+{% macro search(options) %}
+    {% from "@macros/icon.twig" import icon %}
+
+    {% set moduleInstanceId = 'storefront-search-' ~ options.instanceId %}
+    {% set locale = ObjectApi.getShopLocale().locale %}
+    {% set searchUrl = ObjectApi.getShopUrls().searchUrl %}
+
+    {% set isDropdown = options.displayMode == 'dropdown' %}
+
+    {%
+        set settings = {
+        "isPhraseSuggestionsEnabled": ObjectApi.getSearchSettings().isPhraseSuggestionsEnabled,
+        "isSearchInCategoriesEnabled": ObjectApi.getSearchSettings().isSearchInCategoriesEnabled,
+        "isSearchInProducersEnabled": ObjectApi.getSearchSettings().isSearchInProducersEnabled,
+        "isSearchInProductsEnabled": ObjectApi.getSearchSettings().isSearchInProductsEnabled,
+        "isSearchSuggestLayerEnabled": ObjectApi.getSearchSettings().isSearchSuggestLayerEnabled,
+    }
+    %}
+
+    {% set historyGuideAriaLabel = isDropdown ? translate('Enter search term. Search suggestions expanded. Use up and down arrows to browse search history.') : translate('Enter search term. Search suggestions expanded.') %}
+    {% set suggesterGuideAriaLabel = isDropdown ? translate('Search suggestions expanded. Use up and down arrows to browse search history.') : translate('Enter search term. Search suggestions expanded.') %}
+
+    {%
+        set searchViewSettings = {
+        "isSearchSuggestLayerEnabled": ObjectApi.getSearchSettings().isSearchSuggestLayerEnabled,
+        "isNamesShorteningEnabled": ObjectApi.getSearchSettings().isNamesShorteningEnabled,
+        "isSearchButtonPinnedOnMobile": ObjectApi.getSearchSettings().isSearchButtonPinnedOnMobile,
+        "isLoadingMoreSearchResultsEnabled": ObjectApi.getSearchSettings().isLoadingMoreSearchResultsEnabled,
+        "showProductRate": ObjectApi.getSearchSettings().showProductRate,
+        "showProductAvailability": ObjectApi.getSearchSettings().showProductAvailability,
+        "showProductPrice": ObjectApi.getSearchSettings().showProductPrice,
+        "historyGuideAriaLabel": historyGuideAriaLabel,
+        "suggesterGuideAriaLabel": suggesterGuideAriaLabel,
+        "historyItemAriaLabel": translate('Search phrase'),
+        "suggesterItemAriaLabel": translate('Search phrase'),
+        "suggesterProductItemAriaLabel": translate('Go to product'),
+        "suggesterProducerItemAriaLabel": translate('Go to products by the manufacturer'),
+        "openSearchButtonAriaLabel": translate('Open search engine')
+    }
+    %}
+
+    {% set isSearchIconFixEnabled = ObjectApi.getFeatureFlag("dev_search_icon_fix").isEnabled %}
+
+    <h-storefront-search
+        module-instance-id="{{ moduleInstanceId }}-1"
+        settings="{{settings | json_encode}}"
+        class="storefront-search storefront-search_with-{{ options.displayMode }}"
+        lazy
+        display-mode="{{ options.displayMode }}"
+    >
+        <form
+            class="search__{{ options.displayMode }}-form {% if not isDropdown %}mb-md-6{% endif %}"
+            action="{{searchUrl}}"
+            method="post"
+            slot="form"
+            {% if not isDropdown %} hidden {% endif %}
+        >
+            <h-search
+                settings="{{searchViewSettings | json_encode}}"
+                locale="{{locale}}"
+                {# todo - przekazywanie view po stronie backendu do każdego widoku #}
+                {# view="{{view}}" #}
+                module-instance-id="{{ moduleInstanceId }}-1"
+                class="search"
+                display-mode="{{ options.displayMode }}"
+                {% if isSearchIconFixEnabled %}is-search-icon-fix-enabled{% endif %}
+            >
+
+                {% if isSearchIconFixEnabled %}
+                    <div
+                        class="search__icon labeled-icon hidden-md-only hidden-lg-only hidden-xl-only hidden-xxl-only hidden-xxxl-only js-search-toggler"
+                        tabindex="0"
+                        aria-haspopup="dialog"
+                    >
+                        {% if searchViewSettings.openSearchButtonAriaLabel %}
+                            <span id="{{ moduleInstanceId }}-1-open-search-button-aria-label" class="sr-only">
+                                {{ searchViewSettings.openSearchButtonAriaLabel }}
+                            </span>
+                        {% endif %}
+                        {{ icon('icon-search', { size: 'l' }) }}
+                        <div class="labeled-icon__signature" aria-labelledby="{{ moduleInstanceId }}-1-open-search-button-aria-label">
+                            {{ translate('Search') }}
+                        </div>
+                    </div>
+                {% endif %}
+
+                <div class="search__bar">
+                    <h-search-close class="search__close hidden-md-only hidden-lg-only hidden-xl-only hidden-xxl-only hidden-xxxl-only">
+                        <span class="sr-only">{{ translate('Close search engine') }}</span>
+                        {{ icon('icon-arrow-left', {
+                            size: 'l',
+                            clickable: true,
+                            ariaHidden: 'true'
+                        }) }}
+                    </h-search-close>
+
+                    <h-search-input class="search__input" module-instance-id="{{ moduleInstanceId }}">
+                        <input
+                            type="search"
+                            placeholder="{{ translate('Search') }}"
+                            name="search"
+                            autocomplete="off"
+                        />
+                    </h-search-input>
+
+                    <h-search-clear module-instance-id="{{moduleInstanceId}}">
+                        <span class="sr-only">{{ translate('Clear') }}</span>
+                        <span
+                                slot="clearButton"
+                                class="search__clear">
+                            {{ icon('icon-x', { clickable: true }) }}
+                        </span>
+                    </h-search-clear>
+
+                    <h-search-submit role="button" class="search__submit">
+                        <span class="sr-only">{{ translate('Search') }}</span>
+                        {{ icon('icon-search', { clickable: true, ariaHidden: 'true' }) }}
+                    </h-search-submit>
+                </div>
+            </h-search>
+        </form>
+    </h-storefront-search>
+{% endmacro %}

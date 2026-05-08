@@ -1,0 +1,64 @@
+{% macro order_product_info(orderProduct) %}
+    {% set product = ObjectApi.getProduct(orderProduct.product.product_id) %}
+
+    {% set isProductActive = orderProduct.productObject.translation.active %}
+
+    {% if isProductActive  %}
+        <a
+            href="{{ product.url }}"
+            class="
+                p_s
+                font_semibold
+                link_secondary
+                link_no-underline
+                color_main
+                {% if not orderProduct.hasOptionsRepresentation() %} mb-xs-1 {% endif %}
+            "
+        >
+            {{ orderProduct.product.name }}
+        </a>
+    {% else %}
+        {{ orderProduct.product.name }}
+    {% endif %}
+
+    {% if orderProduct.hasOptionsRepresentation() %}
+        <p class="p_xs color_secondary">{{ orderProduct.getOptionsString() }}</p>
+    {% endif %}
+
+    {% if orderProduct.isParent() %}
+        {% if orderProduct.getChildren()|length > 0 %}
+            <div class="bundle-products">
+                {% for bundle in orderProduct.getChildren() %}
+                    <p>
+                        {% if isProductActive %}
+                            <a href="{{ product.url }}">
+                                <span class="bundle-product-name">{{ bundle.product.name }}</span>
+                            </a>
+                        {% else %}
+                            <span class="bundle-product-name">{{ bundle.product.name }}</span>
+                        {% endif %}
+                    </p>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endif %}
+
+    {% set deliveryHoursToDays =  max(1, orderProduct.product.delivery_time // 24) %}
+
+    <div
+        class="property"
+        {% if orderProduct.product.delivery_time is null %}hidden{% endif %}
+    >
+        <span class="property__key color_main">{{ translate('Shipping time') }}:</span>
+
+        <span
+            class="product-shipping-time__time property__value"
+        >
+            {% if deliveryHoursToDays > 1 %}{{ translate('%s days', deliveryHoursToDays) }}{% else %}{{ translate('%s day', deliveryHoursToDays) }}{% endif %}
+        </span>
+    </div>
+
+    <p class="p_xs color_main font_semibold">
+        {{ orderProduct.product.quantity }} x {{ orderProduct.product.unit }}
+    </p>
+{% endmacro %}

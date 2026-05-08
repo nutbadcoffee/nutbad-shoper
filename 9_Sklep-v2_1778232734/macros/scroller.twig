@@ -1,0 +1,55 @@
+{% macro scroller(scrollerItemsTemplate, options) %}
+
+    {% set scrollerConfigProps = options.scrollerConfig %}
+
+    {% set perPageDesktop = scrollerConfigProps.perPage ?? 4 %}
+    {% set perPageLaptop = scrollerConfigProps.breakpoints[1440].perPage ?? 3 %}
+    {% set perPageTablet = scrollerConfigProps.breakpoints[1000].perPage ?? 2 %}
+    {% set perPageMobile = scrollerConfigProps.breakpoints[576].perPage ?? 2 %}
+
+    {%
+        set scrollerSettings = {
+            "mountOnConnectedCallback": scrollerConfigProps.mountOnConnectedCallback ?? true,
+            "perPage": perPageDesktop,
+            "arrows": false,
+            "pagination": false,
+            "type": 'loop',
+            "gap": scrollerConfigProps.gap ?? '1rem',
+            "perMove": 1,
+            "drag": scrollerConfigProps.drag ?? 'free',
+            "focus": scrollerConfigProps.focus ?? 'center',
+            "autoScroll": {
+                "autoStart": true,
+                "pauseOnFocus": scrollerConfigProps.pauseOnFocus ?? true,
+                "pauseOnHover": scrollerConfigProps.pauseOnHover ?? true,
+                "rewind": scrollerConfigProps.rewind ?? false,
+                "speed": scrollerConfigProps.autoScroll.speed ?? 1,
+            },
+            "breakpoints": {
+                1440: {
+                    "perPage": perPageLaptop
+                },
+                1000: {
+                    "perPage": perPageTablet,
+                },
+                576: {
+                    "perPage": perPageMobile
+                }
+            }
+        }
+    %}
+
+    <h-scroller
+            id="{{ options.id }}"
+            class="
+                slider
+                splide
+                {{ options.classNames|join(' ') }}"
+            settings="{{ scrollerSettings|json_encode }}">  
+            <div class="splide__track">
+                <ul class="splide__list">
+                    {{ scrollerItemsTemplate }}
+                </ul>
+            </div>  
+    </h-scroller>
+{% endmacro %}

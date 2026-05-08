@@ -1,0 +1,21 @@
+{% macro featured_product_variants(options) %}
+    {% from "@macros/product_variants.twig" import product_variants %}
+
+    {% if options.productId %}
+        {% set product = ObjectApi.getProduct(options.productId) %}
+
+        <div class="featured-product__variants">
+            {% if product.options.count > 0 %}
+                {{ product_variants(product, {
+                    showStockVariantOptionUnavailability: options.showStockVariantOptionUnavailability,
+                    singleChoiceBoxDisplayStyle: options.singleChoiceBoxDisplayStyle,
+                    moduleTitleInProductVariants: "",
+                    shouldHidePriceBrackets: options.shouldHidePriceBrackets,
+                    instanceId: options.moduleInstance,
+                    shouldShowVariantsPriceDifferenceInfo: options.shouldShowVariantsPriceDifferenceInfo,
+                    productInstanceKey: options.moduleInstance,
+                }) }}
+            {% endif %}
+        </div>
+    {% endif %}
+{% endmacro %}

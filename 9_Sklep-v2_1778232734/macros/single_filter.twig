@@ -1,0 +1,62 @@
+{% macro single_filter(filter, options) %}
+    {% from "@macros/radio.twig" import radio %}
+
+    {% if options.isEmptyFiltersFixEnabled %}
+        {% set showCounters = options.showCounters and filter.hasCounters %}
+    {% else %}
+        {% set showCounters = options.showCounters %}
+    {% endif %}
+
+    {% set filterValues = filter.values %}
+    {% if options.shouldHideEmptyFilters %}
+        {% set filterValues = filterValues|filter(filter => filter.counter is defined and filter.counter is not empty and filter.counter > 0) %}
+    {% endif %}
+
+    {% for filterOption in filterValues %}
+        {% set showCounters = showCounters and filterOption.counter is defined %}
+
+        {% if loop.first %}
+            {% set clearFilterId = filterOption.urlKey ~ options.instanceId %}
+
+            <div class="filter-control">
+                <div>
+                    <div class="control">
+                        {{ 
+                            radio({
+                                id: clearFilterId,
+                                label: translate('Do not use this filter'),
+                                name: filterOption.urlKey,
+                                value: '',
+                                checked: not filterOption.isActive,
+                                ariaLabel: "#{translate('Do not use this filter')}, #{filter.name}"
+                            }) 
+                        }}
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        {% set filterId = filterOption.urlKey ~ filterOption.urlValue ~ options.instanceId %}
+
+        <div class="{{ html_classes('filter-control', { 'filter-control_empty': showCounters and filterOption.counter <= 0 }) }}">
+            <div>
+                <div class="control">
+                    {{ 
+                        radio({
+                            id: filterId,
+                            label: filterOption.name,
+                            name: filterOption.urlKey,
+                            value: filterOption.urlValue,
+                            checked: filterOption.isActive,
+                            ariaLabel: "#{filterOption.name}, #{showCounters ? translate('Number of products: %s', filterOption.counter) : ''}"
+                        })
+                    }}
+                </div>
+            </div>
+
+            {% if showCounters %}
+                <span aria-hidden="true" class="filter-control__counter">{{ filterOption.counter }}</span>
+            {% endif %}
+        </div>
+    {% endfor %}
+{% endmacro %}

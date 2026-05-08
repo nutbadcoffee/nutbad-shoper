@@ -1,0 +1,33 @@
+{% macro product_title_tag_group(product, options = {}) %}
+    {% set isBundle = product.isBundle and options.bundle %}
+    {% set isDigital = product.isDigital and options.digital %}
+    {% set isLoyalty = product.isUsedInLoyaltyProgram and options.loyalty %}
+
+    {% if isBundle or isDigital or isLoyalty %}
+        <div class="tag__group {{ options.cssClasses }}">
+            {% if isBundle %}
+                <div class="tag tag_quaternary {{ options.tagCssClasses }}">
+                    <span class="overline overline_s mb-xs-0 color_neutral-800">
+                        {{ translate('Set') }}
+                    </span>
+                </div>
+            {% endif %}
+
+            {% if isDigital %}
+                <div class="tag tag_quaternary {{ options.tagCssClasses }}">
+                    <span class="overline overline_s mb-xs-0  color_neutral-800">
+                        {{ translate('Digital product') }}
+                    </span>
+                </div>
+            {% endif %}
+
+            {% if isLoyalty %}
+                <div class="tag tag_quaternary {{ options.tagCssClasses }}">
+                    <span class="overline overline_s mb-xs-0 color_neutral-800">
+                        {{ translate('loyalty program') }}
+                    </span>
+                </div>
+            {% endif %}
+        </div>
+    {% endif %}
+{% endmacro %}

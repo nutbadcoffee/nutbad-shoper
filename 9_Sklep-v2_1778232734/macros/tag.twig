@@ -1,0 +1,17 @@
+{% macro tag(content, options = {}) %}
+    {% from "@macros/icon.twig" import icon %}
+
+    {% set interactive = options.clickable or options.removable ? "tag_interactive" : "" %}
+    {% set secondary = options.secondary ? "tag_secondary" : "" %}
+
+    <h-tag
+        class="tag {{ interactive }} {{ secondary }} {{ options.classNames|join(' ') }}"
+        {% if options.clickable %} clickable {% endif %}
+    >
+        {{ content }}
+
+        {% if options.removable %}
+            <h-tag-remove-button class="tag__remove-button"></h-tag-remove-button>
+        {% endif %}
+    </h-tag>
+{% endmacro %}

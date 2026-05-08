@@ -1,0 +1,10 @@
+{% macro price_product_inactive(price, label = '',  classNames = {})  %}
+    {% from "@macros/price_base.twig" import price_base %}
+
+    {{
+        price_base(price, label, {
+            price: 'price_s',
+            priceValue: 'price__value_inactive js__price__value_inactive',
+        })
+    }}
+{% endmacro %}

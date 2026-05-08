@@ -1,0 +1,27 @@
+{% macro file_box(file) %}
+    {% from "@macros/icon.twig" import icon %}
+
+    {% set defaultIconPath = '/assets/img/file_extensions' %}
+    {% set extensionsWithCustomIcons = ['doc', 'docx', 'jpg', 'pdf', 'png', 'txt', 'xls', 'jpeg'] %}
+
+    <div class="file-box">
+        <a class="file-box__header" href="{{ file.url.relative }}" download="{{ file.name }}">
+            <img
+                class="file-box__extension-icon"
+                src="{{ file.iconPath|default(defaultIconPath) }}/icon-{{ (file.extension in extensionsWithCustomIcons) ? file.extension : 'generic' }}.webp"
+                alt="File icon"
+            />
+            <span class="file-box__title">
+                {{ file.name }}
+                {{ icon('icon-download', {
+                    size: 's',
+                    title: translate('Download icon'),
+                    classNames: ['file-box__download-icon']
+                }) }}
+                <span class="file-box__size">{{ file.size.humanReadable }}</span>
+            </span>
+        </a>
+
+        {% if file.description %}<p class="file-box__description">{{ file.description }}</p>{% endif %}
+    </div>
+{% endmacro %}

@@ -1,0 +1,64 @@
+{% macro filters_subcategories(categoriesFilter, options) %}
+    {% from "@macros/icon.twig" import icon %}
+
+    {% if categoriesFilter  %}
+        {% set categories = categoriesFilter.values|filter(category => category.name != categoriesFilter.current.name) %}
+
+        {% if options.shouldHideEmptySubcategories %}
+            {% set categories = categories|filter(category => category.counter != 0) %}
+        {% endif %}
+
+        <nav
+            class="{{ html_classes('filters-subcategories', { 'mb-xs-2': options.hasFiltersAndSubcategories }) }}"
+            aria-label="{{ translate('Menu') }} {{ translate('Subcategories') }}"
+        >
+            <h2 class="secondary-header secondary-header_m">
+                {{ translate('Subcategories') }}
+            </h2>
+
+            <ul class="filters-subcategories__list">
+                {% if categoriesFilter.parent %}
+                    <li class="filters-subcategories__category">
+                        <a
+                            class="btn btn_secondary btn_xs"
+                            href="{{ categoriesFilter.parent.urlWithFilters }}"
+                            aria-label="{{ translate('Back to category: %s', categoriesFilter.parent.name) }}"
+                        >
+                            {{
+                            icon('icon-chevron-left', {
+                                size: 'm',
+                                classNames: ['btn__icon', 'btn__icon_left']
+                            })
+                            }}
+
+                            {{ categoriesFilter.parent.name }}
+                        </a>
+                    </li>
+                {% endif %}
+
+                {% for category in categories %}
+                    {% set ariaLabel = translate('Subcategory: %s', category.name) %}
+
+                    {% set showCounters = categoriesFilter.hasCounters and category.counter and options.showSubcategoryCounters %}
+                    {% if showCounters %}
+                        {% set ariaLabel = "#{ariaLabel}, #{translate('Number of products: %s', category.counter)}" %}
+                    {% endif %}
+
+                    <li class="filters-subcategories__category">
+                        <a
+                            class="btn btn_outline btn_xs"
+                            href="{{ category.urlWithFilters }}"
+                            aria-label="{{ ariaLabel }}"
+                        >
+                            {{ category.name }}
+
+                            {% if showCounters %}
+                                <span class="filters-subcategories__category-link-counter ml-xs-1">{{ category.counter }}</span>
+                            {% endif %}
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        </nav>
+    {% endif %}
+{% endmacro %}

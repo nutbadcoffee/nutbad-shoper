@@ -1,0 +1,16 @@
+{% macro filter_horizontal_action(options) %}
+    <filter-actions class="filters-horizontal__dropdown-actions">
+        <h-dropdown-close name="{{ options.dropdownName }}">
+            <span class="btn btn_outline btn_xs">{{ translate('Cancel') }}</span>
+        </h-dropdown-close>
+
+        <filters-apply>
+            <a class="btn btn_primary btn_xs"
+                {% if options.dropdownId %}
+                    context-target-id="{{ options.dropdownId }}"
+                    context-keeper
+                {% endif %}
+            >{{ translate('Apply filters') }}</a>
+        </filters-apply>
+    </filter-actions>
+{% endmacro %}

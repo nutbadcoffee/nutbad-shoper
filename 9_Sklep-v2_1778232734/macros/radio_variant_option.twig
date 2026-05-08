@@ -1,0 +1,118 @@
+{% macro radio_variant_option(options) %}
+    {% from "@macros/radio.twig" import radio %}
+    {% from "@macros/radio_variant_option_label.twig" import radio_variant_option_label %}
+
+    {% set variantOption = options.option %}
+    {% set shouldInitallyHideVariantOption = options.stockOptionsOrder > 1 and not options.hasSelectedValuesByDefault %}
+    {% set isStockOption = variantOption.isStockOption %}
+
+    {% set controlName = options.name ?: "option_#{ variantOption.id }" %}
+    {% set controlId = options.id ?: "option-#{ variantOption.id }" %}
+
+    <radio-variant-option
+        {% if isStockOption %}
+            is-stock stock-order="{{ options.stockOptionsOrder }}"
+            {% if shouldInitallyHideVariantOption %}hidden{% endif %}
+        {% endif %}
+        order="{{ variantOption.order }}"
+        {% if variantOption.isRequired %}requiredInGroup{% endif %}
+        type="radio"
+        option-id="{{ variantOption.id }}"
+        option-name="{{ controlName }}"
+        {% if options.moduleConfig.singleChoiceBoxDisplayStyle == "isModernRadioButtonStyle" %}variant="box"{% endif %}
+        validation-name-label="{{ variantOption.name }}"
+        class="control">
+            <div class="control__label">
+                <label class="label {% if variantOption.isRequired %}label_required{% endif %}">
+                    {% if variantOption.isRequired %}
+                        <span class="label__asterisk" aria-hidden="true">*</span>
+                    {% endif %}
+
+                    {{ variantOption.name }} {% if not variantOption.isRequired %}<span class="label__optional">{{ translate('Optional') }}</span>{% endif %}
+                </label>
+            </div>
+
+            <div class="control__content">
+                <div
+                    class="
+                        control__element
+                        {% if options.moduleConfig.singleChoiceBoxDisplayStyle == "isModernRadioButtonStyle" %}
+                            control__element_radio-box
+                        {% endif %}
+                    "
+                    role="radiogroup"
+                    {% if variantOption.isRequired %}aria-required="true"{% endif %}
+                    validation-container
+                >
+                    {% if not variantOption.isRequired %}
+                        <div class="control">
+                            <div class="control__content">
+                                <div class="control__element">
+                                    {{ radio({
+                                        name: controlName,
+                                        id: controlId,
+                                        label: translate("Don't select"),
+                                        value: -1,
+                                        variant: options.moduleConfig.singleChoiceBoxDisplayStyle == 'isModernRadioButtonStyle' ? 'box' : null,
+                                    }) }}
+                                </div>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    {{ variantOption.values.setItemCountPerPage(variantOption.values.count) }}
+
+                    {% for value in variantOption.values %}
+                        {% set hasPriceModification = options.hasPriceModification and (value.isPriceModifier or value.isPercentagePriceModifier) %}
+
+                        {% set hasIncrisingPriceModification =  hasPriceModification and value.priceModification.grossValue > 0 or value.percentagePriceModification > 0  %}
+
+                        {% if value.isPriceModifier %}
+                            {% set formatPriceModification = options.showGrossPrice ? value.priceModification.formatGross : value.priceModification.formatNet %}
+                        {% endif %}
+
+                        {% if value.isPercentagePriceModifier %}
+                            {% set formatPriceModification = value.formatPercentagePriceModification %}
+                        {% endif %}
+
+                        {% if hasPriceModification %}
+                            {% set formatPriceModification = hasIncrisingPriceModification ? "+#{formatPriceModification}" : formatPriceModification %}
+                        {% endif %}
+
+                        {% set isValueUnavailable = isStockOption and not value.isAvailable and options.moduleConfig.showStockVariantOptionUnavailability %}
+
+                        {% set isValueSelected = value.id in options.selectedOptionsValues %}
+
+                        <div class="control">
+                            <div class="control__content">
+                                <div class="control__element">
+                                    {{ radio({
+                                        name: controlName,
+                                        id: controlId ~ "-#{ value.id }",
+                                        value: value.id,
+                                        label: radio_variant_option_label({
+                                            name: value.name,
+                                            formatPriceModification: hasPriceModification ? formatPriceModification : null
+                                        }),
+                                        checked: isValueSelected,
+                                        variant: options.moduleConfig.singleChoiceBoxDisplayStyle == 'isModernRadioButtonStyle' ? 'box' : null,
+                                        hintContent: isValueUnavailable ? translate('Unavailable') : null,
+                                        disabled: isValueUnavailable,
+                                        clickable: isValueUnavailable,
+                                        dataSet: {
+                                            'data-option-value-unavailable': isValueUnavailable ? true : null,
+                                            'data-price-modifier': hasPriceModification ? formatPriceModification : null,
+                                            'data-option-value-product-image-url': value.productImage ? value.productImage.webpUrl : null,
+                                            'data-user-value': value.name
+                                        }
+                                    }) }}
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <control-errors></control-errors>
+    </radio-variant-option>
+{% endmacro %}

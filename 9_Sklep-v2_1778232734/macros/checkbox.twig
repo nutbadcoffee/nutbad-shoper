@@ -1,0 +1,9 @@
+{% macro checkbox(options) %}
+    {% from "@macros/checkbox_control.twig" import checkbox_control %}
+    {% from "@macros/checkbox_content.twig" import checkbox_content %}
+
+    <div class="checkbox {% if options.error %}checkbox_error{% endif %} {% if options.disabled %}checkbox_disabled{% endif %}">
+        {{ checkbox_control(options) }}
+        {{ checkbox_content(options) }}
+    </div>
+{% endmacro %}

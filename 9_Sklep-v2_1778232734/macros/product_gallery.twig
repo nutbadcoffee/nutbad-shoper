@@ -1,0 +1,259 @@
+{% macro product_gallery(options) %}
+    {% from "@macros/image.twig" import image %}
+    {% from "@macros/slider_arrow_left.twig" import slider_arrow_left %}
+    {% from "@macros/slider_arrow_right.twig" import slider_arrow_right %}
+    {% from "@macros/icon.twig" import icon %}
+
+    {% if options.productId %}
+        {% set product = ObjectApi.getProduct(options.productId) %}
+        
+        {% set availability = product.availability %}
+
+        {% set isInactive = not availability.isAvailable and availability.visibilityConfig.isProductPageGalleryAndNameGrey %}
+        {% set inactiveMainImageClass = isInactive ? 'product-gallery__main-photo_inactive inactive' : '' %}
+        {% set inactiveThumbnailClass = isInactive ? 'product-gallery__thumbnail-item_inactive inactive' : '' %}
+
+        {% set featuredImage = product.featuredImage %}
+
+        {% set isThumbnailsPositionUnder = options.thumbnailsPosition == 'under' %}
+
+        {% set mainPhotoGallerySettings = {
+            "type": "slide",
+            "rewind": true,
+            "pagination": false,
+            "perPage": options.imagesPerPage ?: 1,
+            "i18n":{
+                "prev": translate('Previous photo'),
+                "next": translate('Next photo'),
+                "first": translate('Next photo'),
+                "last": translate('Previous photo'),
+                "slideLabel": translate('Photo %s of %s', ['%s', product.images.count]),
+            },
+            "arrows" :true,
+            "keyboard": "global",
+            "lazyLoad": "nearby",
+            "gap": "0.5rem",
+            "breakpoints": {
+                768: {
+                    "padding": { right: options.hasMobileArrowsDisplayEnabled ? "" : "2rem" }
+                }
+            }
+        } %}
+
+        {% if options.hasThumbnails %}
+            {% if isThumbnailsPositionUnder %}
+                {% set thumbnailsGallerySettings = {
+                    "arrows": false,
+                    "fixedWidth": 60,
+                    "fixedHeight": 80,
+                    "perMove": 1,
+                    "pagination": false,
+                    "isNavigation": true,
+                    "gap": "0.5rem",
+                    "focus": 'center',
+                    "i18n": {
+                        "slideX": translate('Thumbnail of photo %s of %s', ['%s', product.images.count])
+                    }
+                } %}
+            {% else %}
+                {% set thumbnailsGallerySettings = {
+                    "arrows": false,
+                    "fixedWidth": 60,
+                    "fixedHeight": 80,
+                    "direction": 'ttb',
+                    "autoHeight": true,
+                    "height": 'auto',
+                    "pagination": false,
+                    "isNavigation": true,
+                    "lazyLoad": 'nearby',
+                    "focus": 'center',
+                    "i18n": {
+                        "slideX": translate('Thumbnail of photo %s of %s', ['%s', product.images.count])
+                    }
+                } %}
+            {% endif %}
+        {% endif %}
+
+        {% set alternativeImage %}
+            {% set imgProperties = {
+                src: product.promotingImage.thumbnailUrl(options.xlSize, options.xlSize),
+                class: "js__open-gallery product-gallery__main-image #{inactiveMainImageClass}",
+                alt: product.promotingImage.name,
+                title: product.promotingImage.name,
+                width: options.xlSize,
+                height: options.xlSize,
+                sizes: "(min-width: 576px) #{options.xlSize}px, 100vw",
+                "data-gallery-name-to-open": "productGallery"  ~ '-' ~ options.instanceId,
+                "data-gallery-name": "productGallery"  ~ '-' ~ options.instanceId,
+                "data-image-description": options.displayPhotoDescription ? product.promotingImage.name : '',
+                srcset: product.promotingImage.thumbnailUrl(150,150)  ~' 150w, ' ~ product.promotingImage.thumbnailUrl(500,500)  ~ ' 500w, ' ~  product.promotingImage.thumbnailUrl ~ ' 800w',
+                fetchpriority: 'high',
+                decoding: 'sync'
+            } %}
+
+            {{ image({ img: imgProperties }, [
+                {
+                    src: product.promotingImage.thumbnailUrl(options.xlSize, options.xlSize),
+                    type:  'image/webp'
+                }
+            ]) }}
+        {% endset %}
+
+        <product-gallery
+                aria-label="{{ translate('Product gallery') }}"
+                lazy
+                main="product-main-photo-{{ options.instanceId }}"
+                thumbnails="product-thumbnails-{{ options.instanceId }}"
+                class="product-gallery{% if isThumbnailsPositionUnder %} product-gallery_vertical{% endif %}"
+        >
+            <h-slider
+                    id="product-main-photo-{{ options.instanceId }}"
+                    class="splide product-gallery__slider product-gallery__slider_main-image"
+                    settings="{{ mainPhotoGallerySettings | json_encode }}"
+            >
+                <div class="splide__track">
+                    <ul class="splide__list">
+                        {{ product.images.setItemCountPerPage(product.images.count ?: 1) }}
+
+                        {% for image in product.images %}
+                            <li class="splide__slide{% if not image.isFeatured %} splide__slide_hide{% endif %}">
+                                <a
+                                        class="js__gallery-anchor-image"
+                                        href="{{ image.webpUrl }}"
+                                        aria-label="
+                                    {{ image.alt }}
+                                    {{ product.images.count > 1 ? translate('Use the right and left arrow keys to navigate to the next or previous photo.') : '' }} 
+                                    {{ translate('Press Enter or Space to open the selected photo in fullscreen view.') }}
+                                "
+                                >
+                                    {% set imgProperties = {
+                                        src: image.webpThumbnailUrl(options.xlSize, options.xlSize),
+                                        class: "js__open-gallery product-gallery__main-image #{inactiveMainImageClass}",
+                                        alt: image.name,
+                                        title: image.name,
+                                        width: options.xlSize,
+                                        height: options.xlSize,
+                                        sizes: "(min-width: 576px) #{options.xlSize}px, 100vw",
+                                        "data-gallery-name-to-open": "productGallery"  ~ '-' ~ options.instanceId,
+                                        "data-gallery-name": "productGallery"  ~ '-' ~ options.instanceId,
+                                        "data-image-description": options.displayPhotoDescription ? image.name : '',
+                                        "data-id": "product-gallery-image-#{options.instanceId}-#{loop.index}"
+                                    } %}
+
+                                    {% if image.isFeatured %}
+                                        {% set imgProperties = imgProperties|merge({ 'srcset': image.webpThumbnailUrl(150,150)  ~' 150w, ' ~ image.webpThumbnailUrl(500,500)  ~ ' 500w, ' ~  image.webpUrl ~ ' 800w', 'fetchpriority': 'high', 'decoding': 'sync'}) %}
+                                    {% else %}
+                                        {% set imgProperties = imgProperties|merge({ 'data-splide-lazy-srcset': image.webpThumbnailUrl(150,150)  ~' 150w, ' ~ image.webpThumbnailUrl(500,500)  ~ ' 500w, ' ~  image.webpUrl ~ ' 800w', decoding: 'async', loading: 'lazy' }) %}
+                                    {% endif %}
+
+                                    {{ image({ img: imgProperties }, [
+                                        {
+                                            src: image.webpThumbnailUrl(options.xlSize, options.xlSize),
+                                            type:  'image/webp'
+                                        }
+                                    ]) }}
+                                </a>
+                            </li>
+                        {% endfor %}
+
+                        {% if product.images.count == 0 %}
+                            <li class="splide__slide">
+                                <a class="js__gallery-anchor-image" href="{{ product.promotingImage.thumbnailUrl }}">
+                                    {{ alternativeImage }}
+                                </a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </div>
+
+                <div class="splide__arrows" hidden>
+                    {{ slider_arrow_left({
+                        alignment: 'pagination',
+                        class: (options.hasMobileArrowsDisplayEnabled ? '' : ' hidden-xs-only hidden-sm-only') ~ (options.hasDesktopArrowsDisplayEnabled ? '' : ' hidden-md-only hidden-lg-only hidden-xl-only hidden-xxl-only hidden-xxxl-only')
+                    }) }}
+
+                    {{ slider_arrow_right({
+                        alignment: 'pagination',
+                        class: (options.hasMobileArrowsDisplayEnabled ? '' : ' hidden-xs-only hidden-sm-only') ~ (options.hasDesktopArrowsDisplayEnabled ? '' : ' hidden-md-only hidden-lg-only hidden-xl-only hidden-xxl-only hidden-xxxl-only')
+                    }) }}
+                </div>
+            </h-slider>
+
+            {% if product.images.count > 1 and options.hasThumbnails %}
+                <h-slider
+                        id="product-thumbnails-{{ options.instanceId }}"
+                        class="splide splide_non-floating-arrows-{% if isThumbnailsPositionUnder %}horizontal{% else %}vertical{% endif %} hidden-xs-only product-gallery__slider product-gallery__slider_thumbnails product-gallery__slider_thumbnails-{{ options.thumbnailsPosition }}"
+                        settings="{{ thumbnailsGallerySettings | json_encode }}">
+
+                    {% if isThumbnailsPositionUnder %}
+                        <div class="product-gallery__thumbnail-arrow product-gallery__thumbnail-arrow_left js__splide-move-by-prev" hidden>
+                            <button class="slider__arrow_secondary " >
+                                {{ icon('icon-chevron-left', {
+                                    size: 'm',
+                                    title: 'todo: title'
+                                }) }}
+                            </button>
+                        </div>
+                    {% else %}
+                        <div class="product-gallery__thumbnail-arrow product-gallery__thumbnail-arrow_up js__splide-move-by-prev" hidden>
+                            <button class="slider__arrow_secondary">
+                                {{ icon('icon-chevron-up', {
+                                    size: 'm',
+                                    title: 'todo: title'
+                                }) }}
+                            </button>
+                        </div>
+                    {% endif %}
+
+                    <div class="splide__track {% if isThumbnailsPositionUnder %} splide__track_horizontal {% endif %}">
+                        <ul class="splide__list {% if isThumbnailsPositionUnder %} splide__list_horizontal {% endif %}">
+                            {% for image in product.images %}
+                                <li class="splide__slide">
+                                    <div class="product-gallery__thumbnail-item">
+                                        {{ image({
+                                            img: {
+                                                src: image.thumbnailUrl(options.xsSize, options.xsSize),
+                                                alt: image.name,
+                                                title: image.name,
+                                                width: options.xsSize,
+                                                height: options.xsSize,
+                                                decoding: 'async',
+                                                loading: 'lazy',
+                                                class: inactiveThumbnailClass
+                                            }
+                                        }, [
+                                            {
+                                                src: image.webpThumbnailUrl(options.xsSize, options.xsSize),
+                                                type:  'image/webp'
+                                            }
+                                        ]) }}
+                                    </div>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+
+                    {% if isThumbnailsPositionUnder %}
+                        <div class="product-gallery__thumbnail-arrow product-gallery__thumbnail-arrow_right js__splide-move-by-next" hidden>
+                            <button class="slider__arrow_secondary">
+                                {{ icon('icon-chevron-right', {
+                                    size: 'm',
+                                    title: 'todo: title'
+                                }) }}
+                            </button>
+                        </div>
+                    {% else %}
+                        <div class="product-gallery__thumbnail-arrow product-gallery__thumbnail-arrow_down js__splide-move-by-next" hidden>
+                            <button class="slider__arrow_secondary">
+                                {{ icon('icon-chevron-down', {
+                                    size: 'm',
+                                    title: 'todo: title'
+                                }) }}
+                            </button>
+                        </div>
+                    {% endif %}
+                </h-slider>
+            {% endif %}
+        </product-gallery>
+    {% endif %}
+{% endmacro %}

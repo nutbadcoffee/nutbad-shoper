@@ -1,0 +1,258 @@
+{% macro featured_product_prices(options) %}
+    {% from "@macros/product_price.twig" import product_price %}
+
+    {% if options.productId %}
+        {% set globalPricesSettings = ObjectApi.getProductPricesSettings() %}
+
+        {% set product = ObjectApi.getProduct(options.productId) %}
+        {% set productVariant = product %}
+
+        {% if product.variants.count == 1 %}
+            {% set productVariant = product.variants[0] %}
+        {% endif %}
+
+        {% set price = productVariant.price %}
+
+        {% set priceInCurrency = productVariant.priceInProductCurrency %}
+
+        {% set showPercentageDiscountValue = productVariant.hasSpecialOffer and options.percentageDiscountValue  %}
+
+        {% set specialOffer = productVariant.specialOffer %}
+
+        {% set showGrossNetTabs = globalPricesSettings.showGrossPrice and globalPricesSettings.showNetPrice %}
+
+        {% set showDifferentCurrency = productVariant.hasDifferentCurrency and productVariant.currency.id != currency_id  %}
+
+        {% if showDifferentCurrency %}
+            {% if productVariant.lowestHistoricalPriceInLast30DaysInProductCurrency %}
+                {% set lowestHistoricalPriceInLast30DaysInProductCurrencyPrice = productVariant.lowestHistoricalPriceInLast30DaysInProductCurrency.getPrice() %}
+            {% endif %}
+
+            {% if productVariant.hasUnitPriceCalculation and globalPricesSettings.showUnitPrice %}
+                {% set unitPriceInCurrency = productVariant.hasSpecialOffer ? productVariant.specialOfferUnitPriceInProductCurrency : productVariant.unitPriceInProductCurrency %}
+            {% endif %}
+        {% endif %}
+
+        {% if showPercentageDiscountValue %}
+            {% set percentageDiscountValue = specialOffer.formatDiscount %}
+        {% endif %}
+
+        {% if productVariant.hasUnitPriceCalculation and globalPricesSettings.showUnitPrice %}
+            {% set unitPrice = productVariant.hasSpecialOffer ? productVariant.specialOfferUnitPrice : productVariant.unitPrice %}
+        {% endif %}
+
+        {% if productVariant.lowestHistoricalPriceInLast30Days %}
+            {% set lowestHistoricalPriceInLast30Days = productVariant.lowestHistoricalPriceInLast30Days.getPrice() %}
+        {% endif %}
+
+        {% if lowestHistoricalPriceInLast30Days %}
+            {% set lowestHistoricalPricePercentage = (100 - price.grossValue * 100 / lowestHistoricalPriceInLast30Days.grossValue)|round() %}
+            {% set isLowestHistoricalPriceHigherThanCurrent = lowestHistoricalPriceInLast30Days.grossValue > price.grossValue %}
+        {% endif %}
+
+        {% set daysFromPromotionStart = specialOffer.getDetails().endDate.timeDifference(specialOffer.getDetails().startDate).days %}
+
+        {% set showSpecialOfferDurationForAllPromotions = options.specialOfferDurationType == 'allPromotions' %}
+
+        {% set showSpecialOfferDurationForPromotionsLongerThan30Days = options.specialOfferDurationType == 'promotionsLastingMoreThan30Days' and daysFromPromotionStart >= 30 %}
+
+        {% set showSpecialOfferDuration = options.showSpecialOfferDuration and (showSpecialOfferDurationForAllPromotions or showSpecialOfferDurationForPromotionsLongerThan30Days) %}
+
+        {% if ObjectApi.getFeatureFlag('dev_split_additional_tax_info').isEnabled %}
+            {% set showPriceWithoutShippingCostInfo = globalPricesSettings.showPriceWithoutShippingCostInfo %}
+        {% else %}
+            {% set showPriceWithoutShippingCostInfo = globalPricesSettings.showAdditionalTaxInfo %}
+        {% endif %}
+
+        {% set prices %}
+            <product-price
+                    class="product-prices"
+                    product-id="{{ product.id }}"
+                    slot="logged-in">
+                <div class="product-prices__header">
+                    {% if showDifferentCurrency %}
+                        <h-tabs class="tabs">
+                            <h-tab
+                                    selected
+                                    class="tabs__tab"
+                                    panel-name="shop-current-currency-{{ product.id }}">
+                                {{ price.currency }}
+                            </h-tab>
+
+                            <h-tab
+                                    class="tabs__tab"
+                                    panel-name="product-currency-{{ product.id }}">
+                                {{ productVariant.currency.code }}
+                            </h-tab>
+                        </h-tabs>
+                    {% endif %}
+
+                    {% if showGrossNetTabs %}
+                        <h-tabs class="tabs">
+                            <h-tab
+                                    selected
+                                    class="tabs__tab"
+                                    panel-name="price-gross-{{ product.id }}">
+                                {{ translate('with VAT', price.formatTax) }}
+                            </h-tab>
+
+                            <h-tab
+                                    class="tabs__tab"
+                                    panel-name="price-net-{{ product.id }}">
+                                {{ translate('without VAT') }}
+                            </h-tab>
+                        </h-tabs>
+                    {% endif %}
+                </div>
+
+                <h-tab-panel
+                        {% if globalPricesSettings.showNetPrice == false or showGrossNetTabs %}hidden{% endif %}
+                        name="price-net-{{ product.id }}"
+                        class="js__product-price-net"
+                >
+                    {% if showDifferentCurrency %}
+                        <h-tab-panel
+                                hidden
+                                class="js__product-currency-price"
+                                name="product-currency-{{ product.id }}">
+                            {{ product_price({
+                                priceValue: priceInCurrency.formatNet,
+                                basePriceValue: productVariant.basePriceInProductCurrency.formatNet,
+                                otherPriceValue: productVariant.otherPrice.isZero ? null : productVariant.otherPrice.formatNet,
+                                percentageDiscountValue: percentageDiscountValue,
+                                unitPrice: unitPriceInCurrency.formatNet,
+                                unitName: productVariant.unitPriceCalculationUnit.name,
+                                hasSpecialOffer: productVariant.hasSpecialOffer,
+                                specialOffer: specialOffer,
+                                lowestHistoricalPriceInLast30Days: lowestHistoricalPriceInLast30DaysInProductCurrencyPrice ? lowestHistoricalPriceInLast30DaysInProductCurrencyPrice.formatNet : null,
+                                lowestHistoricalPricePercentage: lowestHistoricalPricePercentage ?: null,
+                                isLowestHistoricalPriceHigherThanCurrent: isLowestHistoricalPriceHigherThanCurrent,
+                                priceOutsideTheBundle: productVariant.bundle.originalItemsPrice.formatNet
+                            }, {
+                                showAdditionalTaxInfo: globalPricesSettings.showAdditionalTaxInfo,
+                                showSpecialOfferDuration,
+                                showLowestPriceIn30Days: globalPricesSettings.showLowestPriceIn30Days,
+                                showPriceWithoutShippingCostInfo: showPriceWithoutShippingCostInfo,
+                                showRegularPrice: options.showRegularPrice,
+                                showPercentageDiscountValue: options.percentageDiscountValue
+                            }) }}
+                        </h-tab-panel>
+                    {% endif %}
+
+                    <h-tab-panel
+                            class="js__product-price"
+                            name="shop-current-currency-{{ product.id }}">
+                        {{ product_price({
+                            priceValue: price.formatNet,
+                            basePriceValue: productVariant.basePrice.formatNet,
+                            otherPriceValue: productVariant.otherPrice.isZero ? null : productVariant.otherPrice.formatNet,
+                            percentageDiscountValue: percentageDiscountValue,
+                            unitPrice: unitPrice.formatNet,
+                            unitName: productVariant.unitPriceCalculationUnit.name,
+                            hasSpecialOffer: productVariant.hasSpecialOffer,
+                            specialOffer: specialOffer,
+                            lowestHistoricalPriceInLast30Days: lowestHistoricalPriceInLast30Days ? lowestHistoricalPriceInLast30Days.formatNet : null,
+                            lowestHistoricalPricePercentage: lowestHistoricalPricePercentage ?: null,
+                            isLowestHistoricalPriceHigherThanCurrent: isLowestHistoricalPriceHigherThanCurrent,
+                            priceOutsideTheBundle: productVariant.bundle.originalItemsPrice.formatNet
+                        }, {
+                            showAdditionalTaxInfo: globalPricesSettings.showAdditionalTaxInfo,
+                            showSpecialOfferDuration,
+                            showLowestPriceIn30Days: globalPricesSettings.showLowestPriceIn30Days,
+                            showPriceWithoutShippingCostInfo: showPriceWithoutShippingCostInfo,
+                            showRegularPrice: options.showRegularPrice,
+                            showPercentageDiscountValue: options.percentageDiscountValue
+                        }) }}
+                    </h-tab-panel>
+                </h-tab-panel>
+
+                <h-tab-panel
+                        {% if globalPricesSettings.showGrossPrice == false %}hidden{% endif %}
+                        name="price-gross-{{ product.id }}"
+                        class="js__product-price-gross"
+                >
+                    {% if showDifferentCurrency %}
+                        <h-tab-panel
+                                hidden
+                                class="js__product-currency-price"
+                                name="product-currency-{{ product.id }}">
+                            {{ product_price({
+                                priceValue: priceInCurrency.formatGross,
+                                basePriceValue: productVariant.basePriceInProductCurrency.formatGross,
+                                otherPriceValue: productVariant.otherPrice.isZero ? null : productVariant.otherPrice.formatGross,
+                                percentageDiscountValue: percentageDiscountValue,
+                                unitPrice: unitPriceInCurrency.formatGross,
+                                unitName: productVariant.unitPriceCalculationUnit.name,
+                                hasSpecialOffer: productVariant.hasSpecialOffer,
+                                specialOffer: specialOffer,
+                                priceFormatTax: price.formatTax,
+                                lowestHistoricalPriceInLast30Days: lowestHistoricalPriceInLast30DaysInProductCurrencyPrice ? lowestHistoricalPriceInLast30DaysInProductCurrencyPrice.formatGross : null,
+                                lowestHistoricalPricePercentage: lowestHistoricalPricePercentage ?: null,
+                                isLowestHistoricalPriceHigherThanCurrent: isLowestHistoricalPriceHigherThanCurrent,
+                                priceOutsideTheBundle: productVariant.bundle.originalItemsPrice.formatGross
+                            }, {
+                                showAdditionalTaxInfo: globalPricesSettings.showAdditionalTaxInfo,
+                                showSpecialOfferDuration,
+                                showLowestPriceIn30Days: globalPricesSettings.showLowestPriceIn30Days,
+                                showPriceWithoutShippingCostInfo: showPriceWithoutShippingCostInfo,
+                                showRegularPrice: options.showRegularPrice,
+                                showPercentageDiscountValue: options.percentageDiscountValue
+                            }) }}
+                        </h-tab-panel>
+                    {% endif %}
+
+                    <h-tab-panel
+                            class="js__product-price"
+                            name="shop-current-currency-{{ product.id }}">
+                        {{ product_price({
+                            priceValue: price.formatGross,
+                            basePriceValue: productVariant.basePrice.formatGross,
+                            otherPriceValue: productVariant.otherPrice.isZero ? null : productVariant.otherPrice.formatGross,
+                            percentageDiscountValue: percentageDiscountValue,
+                            unitPrice: unitPrice.formatGross,
+                            unitName: productVariant.unitPriceCalculationUnit.name,
+                            hasSpecialOffer: productVariant.hasSpecialOffer,
+                            specialOffer: specialOffer,
+                            priceFormatTax: price.formatTax,
+                            lowestHistoricalPriceInLast30Days: lowestHistoricalPriceInLast30Days ?: null,
+                            lowestHistoricalPricePercentage: lowestHistoricalPricePercentage ?: null,
+                            isLowestHistoricalPriceHigherThanCurrent: isLowestHistoricalPriceHigherThanCurrent,
+                            priceOutsideTheBundle: productVariant.bundle.originalItemsPrice.formatGross
+                        }, {
+                            showAdditionalTaxInfo: globalPricesSettings.showAdditionalTaxInfo,
+                            showSpecialOfferDuration,
+                            showLowestPriceIn30Days: globalPricesSettings.showLowestPriceIn30Days,
+                            showPriceWithoutShippingCostInfo: showPriceWithoutShippingCostInfo,
+                            showRegularPrice: options.showRegularPrice,
+                            showPercentageDiscountValue: options.percentageDiscountValue
+                        }) }}
+                    </h-tab-panel>
+                </h-tab-panel>
+            </product-price>
+        {% endset %}
+
+        <div class="featured-product__prices">
+            {% if globalPricesSettings.showPricesToUnregistered  %}
+                {{ prices }}
+            {% else %}
+                <auth-controller>
+                    <div slot="logged-in" hidden>
+                        {{ prices }}
+                    </div>
+
+                    <div slot="logged-out">
+                        <div class="flash-message flash-message__warning">
+                            <h-icon
+                                    icon-name="icon-alert-triangle"
+                                    css-classes="flash-message__icon"
+                                    aria-hidden="true"
+                            ></h-icon>
+
+                            <p>{{ translate('Please %slog in%s to view the product price', ['<login-modal-opener class="link link_regular link_underline" tabindex="0" role="button">', '</login-modal-opener>']) }}</p>
+                        </div>
+                    </div>
+                </auth-controller>
+            {% endif %}
+        </div>
+    {% endif %}
+{% endmacro %}

@@ -1,0 +1,67 @@
+{% macro product_quantity(product, options) %}
+    {% from "@macros/icon.twig" import icon %}
+
+    <div class="product-quantity">
+        <div class="control">
+            {% if not options.noLabel %}
+                <div class="control__label">
+                    <label for="product-quantity-{{ options.instanceId }}">
+                        {{ translate('Quantity') }}
+                    </label>
+                </div>
+            {% endif %}
+
+            {% if product.packageQuantity %}
+                {% set step = product.packageQuantity %}
+            {% else %}
+                {% set step = 1 %}
+            {% endif %}
+
+            <div class="control__content">
+                <div class="control__element">
+                    <product-quantity
+                        id="product-quantity-{{ options.instanceId }}"
+                        product-id="{{ product.id }}"
+                        variant-id="{{ product.variant.id }}"
+                        value="{{ step }}"
+                        class="product-quantity"
+                        lazy
+                    >
+                        <h-input-stepper
+                            {% if product.unit.isFloatingPoint == true %} allowed-number-of-fraction-digits="3" {% endif %}
+                            class="input-stepper product-quantity__input"
+                            min="0"
+                            step="{{ step }}"
+                            value="{{ step }}"
+                            round-to="{{ product.packageQuantity }}"
+                            control-id="product-quantity-{{ options.instanceId }}"
+                        >
+                            <h-button-stepper class="input-stepper__button" type="decrement" aria-label="{{ translate('Decrease quantity') }}">
+                                <span class="btn-icon btn-icon_outline btn-icon_join-right input-stepper__icon">
+                                    {{ icon('icon-minus', {
+                                        classNames: ['btn__icon'],
+                                        ariaHidden: 'true'
+                                    }) }}
+                                </span>
+                            </h-button-stepper>
+
+                            <div class="input-stepper__display-container">
+                                <h-display-stepper aria-label="{{ translate('Quantity of products') }}" class="input-stepper__value"></h-display-stepper>
+                                <span class="input-stepper__additional-content">{{ product.unit.name }}</span>
+                            </div>
+
+                            <h-button-stepper class="input-stepper__button input-stepper_increment" type="increment" aria-label="{{ translate('Increase quantity') }}">
+                                <span class="btn-icon btn-icon_outline btn-icon_join-left input-stepper__icon">
+                                    {{ icon('icon-plus', {
+                                        classNames: ['btn__icon'],
+                                        ariaHidden: 'true'
+                                    }) }}
+                                </span>
+                            </h-button-stepper>
+                        </h-input-stepper>
+                    </product-quantity>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endmacro %}

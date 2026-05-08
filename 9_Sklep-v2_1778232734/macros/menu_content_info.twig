@@ -1,0 +1,17 @@
+{% macro menu_content_info(options) %}
+    <div class="menu__content-info menu-content-info">
+        <s-menu-active-content-name class="menu-content-info__name {%if options.activeContentNameClassList %} {{ options.activeContentNameClassList|join(' ') }} {% endif %}"></s-menu-active-content-name>
+
+        <s-menu-active-content-link class="menu-content-info__link {%if options.activeContentLinkClassList %} {{ options.activeContentLinkClassList|join(' ') }} {% endif %}"></s-menu-active-content-link>
+
+        {% if options.currentContent is defined %}
+            <a
+                href="{{ options.currentContent.url }}"
+                title="{{ options.currentContent.title }}"
+                class="{%if options.currentContent.classList %} {{ options.currentContent.classList|join(' ') }} {% endif %} menu-content-info__link link">
+                    {{ translate('All from') }}
+                    {{ options.currentContent.title|slice(0, 46) }}{% if options.currentContent.title|length > 46 %}...{% endif %}
+            </a>
+        {% endif %}
+    </div>
+{% endmacro %}

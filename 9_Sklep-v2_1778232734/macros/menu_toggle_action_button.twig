@@ -1,0 +1,47 @@
+{% macro menu_toggle_action_button(options) %}
+    {% from "@macros/icon.twig" import icon %}
+
+    {% set iconOrientation = options.icon.orientation ?: 'down' %}
+    {% set iconPosition = options.icon.position ?: 'right' %}
+
+    {% set iconName = 'icon-chevron-' ~ iconOrientation %}
+    {% set iconPositionClass = 'menu-action-button__icon_' ~ iconPosition %}
+
+    {% set toggleActionButtonContent = options.name|slice(0, 35) ~ "#{options.name|length > 35 ? '...' : ''}" %}
+
+    {% if options.url %}
+        <a class="link_regular menu__link js__menu-link" href="{{ options.url }}" tabindex="-1">
+    {% endif %}
+        <s-menu-toggle-action-button
+            class="
+                js__menu-item
+                js__menu-toggle-action-button
+                menu-action-button
+                menu-action-button_toggle
+                js__item-to-aggregate
+                {% if options.classList %}
+                    {{ options.classList|join(' ') }}
+                {% endif %}
+            "
+            aria-controls="{{ options.toggleId }}"
+            aria-expanded="false"
+            toggleId="{{ options.toggleId }}"
+            contentLevel="{{ options.level }}"
+            tabindex="0"
+        >
+            <span>
+                {% if toggleActionButtonContent == 'Menu' %}
+                    {{ translate(toggleActionButtonContent) }}
+                {% else %}
+                    {{ toggleActionButtonContent }}
+                {% endif %}
+            </span>
+
+            {{ icon(iconName, {
+                classNames: ['menu-action-button__icon', iconPositionClass]
+            }) }}
+        </s-menu-toggle-action-button>
+    {% if options.url %}
+        </a>
+    {% endif %}
+{% endmacro %}

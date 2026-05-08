@@ -1,0 +1,27 @@
+{% macro featured_product_shipping_time(options) %}
+    {% from "@macros/icon.twig" import icon %}
+
+    {% if options.productId %}
+        {% set product = ObjectApi.getProduct(options.productId) %}
+
+        <div class="featured-product__shipping-time">
+            {% if product.delivery is not null or product.delivery is null and product.options.count > 0 %}
+                <product-shipping-time
+                        class="product-shipping-time property"
+                        {% if product.delivery is null %}hidden{% endif %}
+                        product-id="{{ product.id }}"
+                >
+                    {{
+                    icon('icon-clock', {
+                        classNames: ['property__icon'],
+                        ariaHidden: 'true'
+                    })
+                    }}
+
+                    <span class="property__key color_main">{{ translate('Shipping time') }}:</span>
+                    <span class="product-shipping-time__time property__value" data-shipping-time>{{ product.delivery.name }}</span>
+                </product-shipping-time>
+            {% endif %}
+        </div>
+    {% endif %}
+{% endmacro %}

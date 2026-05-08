@@ -1,0 +1,63 @@
+{% macro order_product_prices(orderProduct, currency) %}
+    {% from "@macros/icon.twig" import icon %}
+
+    {% set totalPrice %}
+        <span class="p_xs p_no-margin color_main">
+            <span class="p font_semibold">
+                {{ orderProduct.getPriceTimesQuantity(false) }}
+                {{ currency }}
+            </span>
+
+            {{ translate('incl. %s VAT', orderProduct.product.tax) }}
+        </span>
+    {% endset %}
+
+    {% set quantityPrice %}
+        {% if orderProduct.product.quantity > 1 %}
+            <p class="p_xs p_no-margin color_main">
+                {{ orderProduct.product.quantity }}
+                x
+                {{ orderProduct.product.price }}
+                {{ currency }}
+            </p>
+        {% endif %}
+    {% endset %}
+
+    {# TODO to będzie na przyszłość jak obiekt orderProduct w ObjectApi będzie miał info o promocji #}
+    {# {% set regularPrice %}
+        {% if discount > 0 %}
+            <p class="p_xs p_no-margin color_neutral-700">
+                {{ translate('Regular price') }} :
+                <s>{{ product.basePrice }}</s>
+            </p>
+        {% endif %}
+    {% endset %}
+
+    {% set minimalPrice %}
+        {% if discount > 0 %}
+            <p class="p_xs p_no-margin color_neutral-700">
+                {{ translate('Lowest price') }} :
+                <s>{{ product.minPrice }}</s>
+            </p>
+        {% endif %}
+    {% endset %} #}
+
+    {% set price %}
+        {{ totalPrice }}
+        {{ quantityPrice }}
+        {# TODO to będzie na przyszłość jak obiekt orderProduct w ObjectApi będzie miał info o promocji #}
+        {# {{ regularPrice }}
+        {{ minimalPrice }} #}
+    {% endset %}
+
+    {% if orderProduct.isLoyaltyExchanged() %}
+        {{ orderProduct.getLoyaltyPointsForAll() }} {{ translate('pts.') }}
+
+        {% if orderProduct.product.price != 0 %}
+            +
+            {{ price }}
+        {% endif %}
+    {% else %}
+        {{ price }}
+    {% endif %}
+{% endmacro %}

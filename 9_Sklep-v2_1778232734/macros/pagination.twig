@@ -1,0 +1,98 @@
+{% macro pagination(list, options) %}
+    {% from "@macros/pagination_button.twig" import pagination_button %}
+    {% from "@macros/input.twig" import input %}
+
+    <div class="pagination {{ options.classNames|join(' ') }}">
+        {% if options.firstPageButtonOptions.hasFirstPageButton %}
+            {{
+                pagination_button(
+                    {
+                        href: ObjectApi.getUrl().forPage(1),
+                        isPrev: true,
+                        isBoundaried: true,
+                        srOnlyText: options.firstPageButtonOptions.firstButtonAriaLabel
+                    },
+                    {
+                        iconName: 'icon-chevrons-left'
+                    }
+                )
+            }}
+        {% endif %}
+
+
+        {% if options.prevPageButtonOptions.hasPrevPageButton %}
+            {{
+                pagination_button(
+                    {
+                        href: ObjectApi.getUrl().forPage(list.page - 1),
+                        isPrev: true,
+                        buttonTextRight: options.prevPageButtonOptions.prevButtonText,
+                        buttonAriaLabel: options.prevPageButtonOptions.prevButtonText ? options.prevPageButtonOptions.prevButtonAriaLabel : '',
+                        srOnlyText: options.prevPageButtonOptions.prevButtonText ? '' : options.prevPageButtonOptions.prevButtonAriaLabel
+                    },
+                    {
+                        iconName: 'icon-chevron-left'
+                    }
+                )
+            }}
+        {% endif %}
+
+        <div class="pagination__page-selector">
+            <label class="pagination__page-selector-text" for="pagination-page-number-{{ options.id }}" aria-hidden="true">
+                {{ translate('Page') }}
+            </label>
+            <pagination-page-number pagination-url="{{ ObjectApi.getUrl().forPage(1) }}{{ options.pagePathSegment }}" current-page="{{ list.page }}" lazy>
+                <div class="control">
+                    <div class="control__content">
+                        <div class="control__element">
+                            {{
+                                input({
+                                    type: 'number',
+                                    name: "pagination-page-number-#{options.name}",
+                                    id: "pagination-page-number-#{options.id}",
+                                    value: list.page,
+                                    classList: ['input_xs', 'input_text-center', 'input_no-arrows'],
+                                    ariaLabel: translate("Page %d of %d. Enter a number to navigate to another page. The page will reload after leaving the field.", [list.page, list.pages])
+                                })
+                            }}
+                        </div>
+                    </div>
+                </div>
+            </pagination-page-number>
+            <span class="pagination__page-selector-text" aria-hidden="true">{{ translate('out of') }} {{ list.pages }}</span>
+        </div>
+
+        {% if options.nextPageButtonOptions.hasNextPageButton %}
+            {{
+                pagination_button(
+                    {
+                        href: ObjectApi.getUrl().forPage(list.page + 1),
+                        isNext: true,
+                        buttonTextLeft: options.nextPageButtonOptions.nextButtonText,
+                        buttonAriaLabel: options.nextPageButtonOptions.nextButtonText ? options.nextPageButtonOptions.nextButtonAriaLabel : '',
+                        srOnlyText: options.nextPageButtonOptions.nextButtonText ? '' : options.nextPageButtonOptions.nextButtonAriaLabel
+                    },
+                    {
+                        iconName: 'icon-chevron-right'
+                    }
+                )
+            }}
+        {% endif %}
+
+        {% if options.lastPageButtonOptions.hasLastPageButton %}
+            {{
+                pagination_button(
+                    {
+                        href: ObjectApi.getUrl().forPage(list.pages),
+                        isNext: true,
+                        isBoundaried: true,
+                        srOnlyText: options.lastPageButtonOptions.lastButtonAriaLabel
+                    },
+                    {
+                        iconName: 'icon-chevrons-right'
+                    }
+                )
+            }}
+        {% endif %}
+    </div>
+{% endmacro %}

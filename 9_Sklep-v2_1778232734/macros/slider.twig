@@ -1,0 +1,86 @@
+{% macro slider(sliderItemsTemplate, options) %}
+    {% from "@macros/slider_arrow_left.twig" import slider_arrow_left %}
+    {% from "@macros/slider_arrow_right.twig" import slider_arrow_right %}
+
+    {% set sliderConfigProps = options.sliderConfig %}
+
+    {% set perPageDesktop = sliderConfigProps.perPage ?? 4 %}
+    {% set perPageLaptop = sliderConfigProps.breakpoints[1440].perPage ?? 3 %}
+    {% set perPageTablet = sliderConfigProps.breakpoints[1000].perPage ?? 2 %}
+    {% set perPageMobile = sliderConfigProps.breakpoints[576].perPage ?? 1 %}
+
+    {%
+        set sliderSettings = {
+            "mountOnConnectedCallback": sliderConfigProps.mountOnConnectedCallback ?? true,
+            "perPage": perPageDesktop,
+            "arrows": sliderConfigProps.arrows ?? true,
+            "pagination": sliderConfigProps.pagination ?? false,
+            "gap": sliderConfigProps.gap ?? "1.25rem",
+            "hasArrowsOnMobile": sliderConfigProps.hasArrowsOnMobile ?? false,
+            "type":  options.visibleItems > perPageDesktop ? 'loop' : 'slide',
+            "slideBy": 1,
+            "perMove": 1,
+            "keyboard": sliderConfigProps.keyboard ?? "focused",
+            "breakpoints": {
+                1440: {
+                    "perPage": perPageLaptop,
+                    "arrows": sliderConfigProps.breakpoints[1440].arrows ?? false,
+                    "type": options.visibleItems > perPageLaptop ? 'loop' : 'slide',
+                },
+                1000: {
+                    "perPage":  perPageTablet,
+                    "gap": sliderConfigProps.breakpoints[1000].gap ?? "0.5rem",
+                    "padding": sliderConfigProps.breakpoints[1000].padding ?? "1rem",
+                    "arrows": sliderConfigProps.breakpoints[1000].arrows ?? false,
+                    "type": options.visibleItems > perPageTablet ? 'loop' : 'slide'
+                },
+                576: {
+                    "perPage":  perPageMobile,
+                    "padding": sliderConfigProps.breakpoints[576].padding ?? "1rem",
+                    "gap": sliderConfigProps.breakpoints[576].gap ?? "0.5rem",
+                    "arrows": sliderConfigProps.breakpoints[576].arrows ?? sliderConfigProps.hasArrowsOnMobile ?? false,
+                    "type": options.visibleItems > perPageMobile ? 'loop' : 'slide',
+                    "pagination": false
+                }
+            },
+            "i18n": {
+                "prev": sliderConfigProps.i18n.prev ?? translate('Previous slide'),
+                "next": sliderConfigProps.i18n.next ?? translate('Next slide'),
+                "first": sliderConfigProps.i18n.first ?? translate('Go to first slide'),
+                "last": sliderConfigProps.i18n.last ?? translate('Go to last slide'),
+                "pageX": translate('Go to group') ~ ' %s',
+                "select": translate('Select a group')
+            }
+        }
+    %}
+
+    <h-slider
+            id="slider-{{ options.id }}"
+            class="
+                slider
+                splide
+                {% if sliderSettings.pagination %} slider_has-pagination {% endif %}
+                {{ options.classNames|join(' ') }}
+            "
+            settings="{{ sliderSettings | json_encode }}"
+    >
+        <div class="
+            slider__content 
+            {% if sliderConfigProps.arrows %} slider__content_with-arrows-desktop {% endif %}
+            {% if sliderConfigProps.breakpoints[1440].arrows %} slider__content_with-arrows-laptop {% endif %}
+            {% if sliderConfigProps.breakpoints[1000].arrows %} slider__content_with-arrows-tablet {% endif %}
+            {% if sliderSettings.hasArrowsOnMobile %} slider__content_with-arrows-mobile {% endif %}"
+        >
+            <div class="splide__arrows {% if not sliderSettings.hasArrowsOnMobile %}hidden-xs-only hidden-sm-only{% endif %}">
+                {{ slider_arrow_left({ alignment: 'content' }) }}
+                {{ slider_arrow_right({ alignment: 'content' }) }}
+            </div>
+            <div class="splide__track">
+                <ul class="splide__list">
+                    {{ sliderItemsTemplate }}
+                </ul>
+            </div>
+        </div>
+        <ul class="splide__pagination"></ul>
+    </h-slider>
+{% endmacro %}

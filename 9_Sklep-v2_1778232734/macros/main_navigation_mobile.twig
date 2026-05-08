@@ -1,0 +1,15 @@
+{% macro main_navigation_mobile(options) %}
+    {% from "@macros/icon.twig" import icon %}
+
+    <s-menu-open-external-action-button
+            lazy="s-menu"
+            targetId="header-nav"
+            class="{{ options.cssClasses }}">
+        <div class="labeled-icon" aria-label="{{ translate('Menu') }}">
+            {{ icon('icon-menu', {
+                classNames: ['labeled-icon__icon']
+            }) }}
+            <div class="labeled-icon__signature" aria-hidden="true">{{ translate('Menu') }}</div>
+        </div>
+    </s-menu-open-external-action-button>
+{% endmacro %}

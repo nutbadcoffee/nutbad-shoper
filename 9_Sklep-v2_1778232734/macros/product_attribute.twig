@@ -1,0 +1,31 @@
+{% macro product_attribute(options) %}
+    {% from "@macros/icon.twig" import icon %}
+
+    {% if options.value != '' %}
+        
+        {% set checkboxAttributeValue = options.value ? translate('yes') : translate('no') %}
+        {% set attributeValue = options.isCheckbox ? checkboxAttributeValue : options.value %}
+        
+        <li class="product-attributes__attribute">
+            <span class="product-attributes__attribute-name">{{ options.name }}</span>
+            <span class="product-attributes__attribute-value">
+                {% if options.isCheckbox %}
+                    {% if options.value %}
+                        {{ icon('icon-check-circle', {
+                            variant: 'success',
+                            ariaHidden: true
+                        }) }}
+                    {% else %}
+                        {{ icon('icon-x-circle', {
+                            variant: 'error',
+                            ariaHidden: true
+                        }) }}
+                    {% endif %}
+                    <span class="sr-only">{{ checkboxAttributeValue }}</span>
+                {% else %}
+                    {{ options.value }}
+                {% endif %}
+            </span>
+        </li>
+    {% endif %}
+{% endmacro %}

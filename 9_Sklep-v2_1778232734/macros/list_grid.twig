@@ -1,0 +1,19 @@
+{% macro list_grid(itemsList, options) %}
+    <div class="
+            tile-grid
+            tile-grid_l
+            tile-grid_xs-{{ options.grid.phoneItemsCountPerRow }}
+            tile-grid_sm-{{ options.grid.smallTabletItemsCountPerRow }}
+            tile-grid_md-{{ options.grid.tabletItemsCountPerRow }}
+            tile-grid_lg-{{ options.grid.laptopItemsCountPerRow }}
+            tile-grid_xxl-{{ options.grid.desktopItemsCountPerRow }}
+            special-tile-size-mobile-{{ options.grid.specialTileSizePhone }}
+            special-tile-size-tablet-{{ options.grid.specialTileSizeTablet }}
+            special-tile-size-laptop-{{ options.grid.specialTileSizeLaptop }}
+            special-tile-size-desktop-{{ options.grid.specialTileSizeDesktop }}
+            {{ options.classNames|join(' ') }}
+        "
+    >
+        {{ itemsList }}
+    </div>
+{% endmacro %}

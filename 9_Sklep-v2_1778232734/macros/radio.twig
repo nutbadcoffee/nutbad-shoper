@@ -1,0 +1,15 @@
+{% macro radio(options) %}
+    {% from "@macros/radio_control.twig" import radio_control %}
+    {% from "@macros/radio_box.twig" import radio_box %}
+    {% from "@macros/radio_content.twig" import radio_content %}
+
+     {% if options.variant == 'box' %}
+        {{ radio_box(options) }}
+     {% else %}
+        <div class="radio {% if options.error %}radio_error{% endif %} {% if options.disabled %}radio_disabled{% endif %}">
+             {{ radio_control(options) }}
+
+             {{ radio_content(options) }}
+         </div>
+     {% endif %}
+{% endmacro %}

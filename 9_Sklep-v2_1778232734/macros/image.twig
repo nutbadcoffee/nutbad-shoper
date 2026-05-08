@@ -1,0 +1,39 @@
+{% macro image(options, images) %}
+    {% set defaultPictureOptions = { class: 'image' } %}
+    {% set pictureOptions = defaultPictureOptions|merge(options.picture|default({})) %}
+
+    {% if options.picture.class is defined %}
+        {% set pictureOptions = options.picture|merge({ class: "#{defaultPictureOptions.class} #{options.picture.class}" }) %}
+    {% endif %}
+
+    <picture
+        {% for propName, propValue in pictureOptions %}
+            {{ propName }}="{{ propValue }}"
+        {% endfor %}
+    >
+        {% for image in images %}
+            {% set srcSet = '' %}
+
+            {% if image.src is iterable %}
+                {% for source in image.src %}
+                    {% set srcSet = source.path ? srcSet ~ "#{source.path} #{source.size ?: '1x'}, " : srcSet %}
+                {% endfor %}
+            {% else %}
+                {% set srcSet = image.src ? "#{image.src} #{image.size ?: '1x'}" : '' %}
+            {% endif %}
+
+            {% if srcSet %}
+                <source
+                    srcset="{{ srcSet }}"
+                    type="{{ image.type }}"
+                    {% if image.media %} media="{{ image.media }}" {% endif %}
+                >
+            {% endif %}
+        {% endfor %}
+
+        <img 
+            {% for propName, propValue in options.img %}
+                {{ propName }}="{{ propValue }}"
+            {% endfor %}>
+    </picture>
+{% endmacro %}

@@ -1,0 +1,12 @@
+{% macro menu_close_action_button(options) %}
+    {% from "@macros/icon.twig" import icon %}
+
+    <s-menu-action-button
+        action="close"
+        aria-label="{{ translate('Close menu') }}"
+        class="menu-action-button menu-action-button_close {% if options.classList %}{{ options.classList|join(' ') }}{% endif %}">
+            {{ icon('icon-x', {
+                classNames: ['menu-action-button__icon']
+            }) }}
+    </s-menu-action-button>
+{% endmacro %}

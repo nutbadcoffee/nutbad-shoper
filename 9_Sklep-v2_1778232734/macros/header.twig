@@ -1,0 +1,40 @@
+{% macro header(options) %}
+    {% from "@macros/icon.twig" import icon %}
+
+    <{{ options.level }}
+        class="
+            header
+            header_{{ options.level }}
+            {% if options.hasUnderline %} header_underline {% endif %}
+            {{ options.classNames }}
+        "
+    >
+        {% if options.linkUrl %}
+            <div class="module__link-wrapper">
+        {% endif %}
+            <span
+                class="
+                    {% if options.hasUnderline %} header_highlight {% endif %}
+                    {{ options.contentClassNames }}
+                "
+            >
+                {{ options.content }}
+            </span>
+
+            {% if options.linkUrl %}
+                <a href="{{ options.linkUrl }}" class="module__link">
+                    {{ options.linkTitle }}
+
+                    {{
+                        icon('icon-arrow-right', {
+                            variant: 'link',
+                            ariaHidden: true
+                        })
+                    }}
+                </a>
+            {% endif %}
+        {% if options.linkUrl %}
+            </div>
+        {% endif %}
+    </{{ options.level }}>
+{% endmacro %}

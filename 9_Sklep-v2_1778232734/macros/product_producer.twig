@@ -1,0 +1,58 @@
+{% macro product_producer(product, options) %}
+    {% from "@macros/image.twig" import image %}
+
+    {% set isManufacturerWebsiteLink = options.moveTo == 'url' and product.producer.website %}
+
+    {% set linkAriaLabel = isManufacturerWebsiteLink ?
+        translate('Manufacturer: %s (go to page: %s)', [product.producer.name, product.producer.website]) :
+        translate('Manufacturer: %s (go to products)', product.producer.name)
+    %}
+
+    {% if isManufacturerWebsiteLink %}
+        {% set linkAriaLabel = "#{linkAriaLabel} #{translate('Opening in a new tab')}" %}
+    {% endif %}
+
+    {% set linkTitle = isManufacturerWebsiteLink ?
+        translate('%s (go to page: %s)', [product.producer.name, product.producer.website]) :
+        translate('Go to products %s', product.producer.name)
+    %}
+
+    {% if product.producer %}
+        <a class="link link_secondary product-producer__link {{ options.classNames }}"
+            {% if isManufacturerWebsiteLink %}
+                href="{{ product.producer.website }}" target="_blank" rel="noopener nofollow"
+            {% else %}
+                href="{{ product.producer.url.relative }}"
+            {% endif %}
+
+            {% if options.display == 'name' or (options.display == 'logo' and not product.producer.imageUrl) %}
+                aria-label="{{ linkAriaLabel }}"
+                title="{{ linkTitle }}"
+            {% endif %}
+        >
+            {% if options.display == 'logo' and product.producer.imageUrl %}
+                {{
+                image({
+                    img: {
+                        src: product.producer.imageUrl.relative,
+                        class: 'product-producer__image',
+                        alt: isManufacturerWebsiteLink ?
+                        translate('Manufacturer: %s (go to page: %s)', [product.producer.name, product.producer.website]) :
+                        translate('Manufacturer: %s (go to products)', product.producer.name),
+                        title: isManufacturerWebsiteLink ?
+                        translate('Manufacturer: %s (go to page: %s)', [product.producer.name, product.producer.website]) :
+                        translate('Manufacturer: %s (go to products)', product.producer.name)
+                    }
+                }, [
+                    {
+                        src: product.producer.imageUrl.relative,
+                        type:  'image/jpeg'
+                    }
+                ])
+                }}
+            {% else %}
+                {{ product.producer.name }}
+            {% endif %}
+        </a>
+    {% endif %}
+{% endmacro %}

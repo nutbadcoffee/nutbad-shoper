@@ -1,0 +1,74 @@
+{% macro rates_filter(filters, options) %}
+    {% from "@macros/radio_control.twig" import radio_control %}
+    {% from "@macros/star_score.twig" import star_score %}
+
+    {% if options.isEmptyFiltersFixEnabled %}
+        {% set showCounters = options.showCounters and filter.counter is defined and filter.hasCounters %}
+    {% else %}
+        {% set showCounters = options.showCounters and filter.counter is defined %}
+    {% endif %}
+
+    {% for filter in filters %}
+        {% if loop.first %}
+            {% set clearFilterId = filter.urlKey ~ options.instanceId %}
+
+            <div class="filter-control">
+                <div>
+                    <div class="control">
+                        <div class="radio">
+                            {{ 
+                                radio_control({
+                                    id: clearFilterId,
+                                    label: translate('Do not use this filter'),
+                                    name: filter.urlKey,
+                                    value: '',
+                                    checked: not filters.isActive
+                                }) 
+                            }}
+
+                            <div class="radio__content">
+                                <label
+                                    class="label"
+                                    for={{ clearFilterId }}>{{ translate('Do not use this filter') }}</label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        {% set filterId = filter.urlKey ~ filter.urlValue ~ options.instanceId %}
+        
+        <div class="filter-control">
+            <div>
+                <div class="control">
+                    <div class="radio">
+                        {{ 
+                            radio_control({
+                                id: filterId,
+                                label: filter.name,
+                                name: filter.urlKey,
+                                value: filter.urlValue,
+                                checked: filter.isActive,
+                                ariaLabel: "#{filter.name}, #{showCounters ? translate('Number of products: %s', filter.counter) : ''}"
+                            }) 
+                        }}
+
+                        <div class="radio__content">
+                            <label
+                                class="label label_vcenter"
+                                for={{ filterId }}
+                            >
+                                {{ filter.name }} {{ star_score(filter.urlValue, { numberOfStars: 5, size: 's' }) }}
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {% if showCounters %}
+                <span aria-hidden="true" class="filter-control__counter">{{ filter.counter }}</span>
+            {% endif %}
+        </div>
+    {% endfor %}
+{% endmacro %}

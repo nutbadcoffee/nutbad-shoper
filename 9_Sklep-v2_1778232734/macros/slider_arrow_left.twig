@@ -1,0 +1,23 @@
+{% macro slider_arrow_left(options) %}
+    {% from "@macros/icon.twig" import icon %}
+
+    <div class="slider__arrow slider__arrow_left {{ options.class }}">
+        <button class="
+            splide__arrow splide__arrow--prev 
+            {% if options.alignment %}
+                slider__arrow_centered-with-{{ options.alignment }}
+                slider__arrow_centered-with-{{ options.alignment }}-left
+            {% endif %}
+            {% if options.position %}
+                slider__arrow_position-{{ options.position }}
+                slider__arrow_position-{{ options.position }}-up
+            {% endif %}
+        ">
+            {{ icon('icon-chevron-left', {
+                size: 'l',
+                title: options.title,
+                ariaHidden: true
+            }) }}
+        </button>
+    </div>
+{% endmacro %}

@@ -1,0 +1,17 @@
+{% macro product_short_description(description, options) %}
+    <product-short-description
+        class="
+            product-short-description__content
+            fr-view
+            {% if options.hasEditorSettingsAppearance %} resetcss {% endif %}
+            {{ options.classNames }}
+        "
+    >
+        <p slot="short-description">
+            {{ description|raw }}
+        </p>
+        {% if options.showLink %}
+            <h-scroll-to class="link p_s" to="full-description" slot="full-description-link">{{ translate('Go to full description') }}</h-scroll-to>
+        {% endif %}
+    </product-short-description>
+{% endmacro %}

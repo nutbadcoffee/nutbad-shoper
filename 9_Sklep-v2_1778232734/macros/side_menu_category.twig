@@ -1,0 +1,47 @@
+{% macro side_menu_category(category, activeCategory, options) %}
+    {% set isActive = category.id == activeCategory.id %}
+
+    {% set
+        isAncestorOfActiveCategory =
+            options.activeCategoryGrandparent.id == category.id or
+            options.activeCategoryParent.id == category.id
+    %}
+
+    {% set shouldShowSubcategories = options.showAllSubcategories or isAncestorOfActiveCategory or isActive %}
+
+    <li
+        class="
+            side-menu-categories__list-item
+            side-menu-categories__list-level-{{ options.level }}
+            {% if isActive %} side-menu-categories__list-item-link_active {% endif %}
+        "
+        {% if isActive %} aria-current="page" {% endif %}
+    >
+        {% if isActive %}
+            <span class="side-menu-categories__list-item-link side-menu-categories__list-item-link_active">
+                {{ category.name }}
+            </span>
+        {% else %}
+            <a href="{{ category.url }}" class="side-menu-categories__list-item-link  link link_secondary link_no-underline">
+                {{ category.name }}
+            </a>
+        {% endif %}
+
+        {% if shouldShowSubcategories %}
+            {% set newLevel = options.level + 1 %}
+
+            <ul class="side-menu-categories__list-level-{{ newLevel }}">
+                {% for subcategory in category.subcategories %}
+                    {{
+                        _self.side_menu_category(subcategory, activeCategory, {
+                            level: newLevel,
+                            showAllSubcategories: options.showAllSubcategories,
+                            activeCategoryParent: options.activeCategoryParent,
+                            activeCategoryGrandparent: options.activeCategoryGrandparent
+                        })
+                    }}
+                {% endfor %}
+            </ul>
+        {% endif %}
+    </li>
+{% endmacro %}

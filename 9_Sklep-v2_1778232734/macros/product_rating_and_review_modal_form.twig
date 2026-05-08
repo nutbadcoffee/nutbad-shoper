@@ -1,0 +1,59 @@
+{% macro product_rating_and_review_modal_form(product, options) %}
+    {% from "@macros/image.twig" import image %}
+    {% from "@macros/icon.twig" import icon %}
+    {% from "@macros/modal_header.twig" import modal_header %}
+    {% from "@macros/control_textarea.twig" import control_textarea %}
+    {% from "@macros/control_input.twig" import control_input %}
+    {% from "@macros/product_rating_and_review_form.twig" import product_rating_and_review_form %}
+
+    {% set featuredImage = product.featuredImage %}
+
+    <h-modal class="rating-and-review-modal modal-wrapper_s" id="{{ options.modalName }}" hidden>
+        {{
+            modal_header(translate('Leave feedback on the product'), {
+                cssClasses: 'rating-and-review-modal__header'
+            })
+        }}
+
+        <h-modal-body>
+            <div class="rating-and-review-modal__product grid__row grid__row_xs-vcenter mb-xs-2">
+                <div class="rating-and-review-modal__product-image-wrapper grid__col grid__col_xs-auto">
+                    {{
+                        image({
+                            img: {
+                                src: featuredImage.thumbnailUrl(options.imageSize, options.imageSize),
+                                alt: '',
+                                title: featuredImage.name,
+                                width: options.imageSize,
+                                height: options.imageSize,
+                                decoding: 'async',
+                                loading: 'lazy'
+                            }
+                        }, [
+                            {
+                                src: featuredImage.webpThumbnailUrl(options.imageSize, options.imageSize),
+                                type:  'image/webp'
+                            }
+                        ])
+                    }}
+                </div>
+
+                <div class="rating-and-review-modal__product-name grid__col grid__col_xs-grow">
+                    {{ product.name }}
+                </div>
+            </div>
+
+            <product-rating-form
+                module-instance-id="{{ options.instanceId }}"
+                product-id="{{ product.id }}"
+            >
+                <div slot="form">
+                    {{ product_rating_and_review_form({ instanceId: options.instanceId }) }}
+                </div>
+                <div slot="disabled-form">
+                    {{ product_rating_and_review_form({ disabled: true, instanceId: options.instanceId }) }}
+                </div>
+            </product-rating-form>
+        </h-modal-body>
+    </h-modal>
+{% endmacro %}

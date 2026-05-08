@@ -1,0 +1,21 @@
+{% macro currency_chooser(currencies, options) %}
+    {% from "@macros/radio_box.twig" import radio_box %}
+
+    <fieldset class="radio-box-group">
+        <legend class="font_size-s">{{ translate('Currency') }}</legend>
+            
+        {% for currency in currencies.list %}
+
+            {{
+                radio_box({
+                    id: "currency-radio-box-#{options.instanceId}-#{currency.id}",
+                    name: "language-and-currency-currency-#{options.instanceId}",
+                    value: currency.code,
+                    label: "#{currency.shortName} - #{currency.name}",
+                    checked: currency.code == currencies.current.code,
+                    classNames: 'radio-box-group__radio-box'
+                })
+            }}
+        {% endfor %}
+    </fieldset>
+{% endmacro %}

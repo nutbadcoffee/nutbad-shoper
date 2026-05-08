@@ -1,0 +1,87 @@
+{% macro product_rating_modal_form(product, options) %}
+    {% from "@macros/image.twig" import image %}
+    {% from "@macros/icon.twig" import icon %}
+    {% from "@macros/modal_header.twig" import modal_header %}
+
+    {% set featuredImage = product.featuredImage %}
+
+    <h-modal class="rating-modal modal-wrapper_s" id="{{ options.modalName }}" hidden>
+        {{ modal_header(translate('Leave feedback on the product')) }}
+        
+        <h-modal-body>
+            <div class="rating-modal__product grid__row grid__row_xs-vcenter mb-xs-2">
+                <div class="rating-modal__product-image-wrapper grid__col grid__col_xs-auto">
+                    {{ 
+                        image({
+                            img: {
+                                src: featuredImage.thumbnailUrl(options.imageSize, options.imageSize),
+                                alt: '',
+                                title: featuredImage.name,
+                                width: options.imageSize,
+                                height: options.imageSize,
+                                decoding: 'async',
+                                loading: 'lazy'
+                            }
+                        }, [
+                            {
+                                src: featuredImage.webpThumbnailUrl(options.imageSize, options.imageSize), 
+                                type:  'image/webp'
+                            }
+                        ]) 
+                    }}
+                </div>
+
+                <div class="grid__col grid__col_xs-grow">
+                    {{ product.name }}
+                </div>
+            </div>
+
+            <flash-messenger
+                class="flash-messenger control"
+                name="product-rating-form-{{ options.instanceId }}"
+                id="product-rating-form-{{ options.instanceId }}"
+            ></flash-messenger>
+
+            <product-rating-form module-instance-id="{{ options.instanceId }}" product-id="{{ product.id }}">
+                <div slot="form">    
+                    <control-connector class="control">  
+                        <h-control>
+                            <h-control-label class="control__label">
+                                <label class="label">{{ translate('Rate the product') }}</label>
+                            </h-control-label>
+
+                            <h-control-content class="control">
+                                <h-control-element class="control__element">
+                                    <star-rating-control></star-rating-control>
+
+                                    <h-input 
+                                        controlId="rating-{{ options.instanceId }}"
+                                        controlName="rating"
+                                        type="hidden">
+                                            <h-input-control type="hidden"></h-input-control>
+                                    </h-input>
+                                </h-control-element>
+                            </h-control-content>
+                        </h-control>
+                    </control-connector>
+
+                    <div class="grid__row grid__row_xs-hright mb-xs-4">
+                        <div class="grid__col grid__col_xs-12">
+                            <button
+                                type="submit"
+                                class="modal__btn btn btn_primary btn_full-width"
+                                aria-describedby="product-rating-form-{{ options.instanceId }}"
+                            >
+                                {{ translate('Add feedback') }}
+                            </button>
+                        </div>
+                    </div>
+
+                    {% if ObjectApi.getFeatureFlag("dev_storefront_form_honeypot").isEnabled %}
+                        <input type="text" name="email_verify" aria-hidden="true" tabindex="-1" autocomplete="off" />
+                    {% endif %}
+                </div>
+            </product-rating-form>
+        </h-modal-body>
+    </h-modal>
+{% endmacro %}

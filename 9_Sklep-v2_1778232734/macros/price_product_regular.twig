@@ -1,0 +1,11 @@
+{% macro price_product_regular(price, label = '', classNames = {})  %}
+    {% from "@macros/price_base.twig" import price_base %}
+
+    {{
+        price_base(price, label, {
+            price: 'price_l',
+            priceValue: 'price__value_bold js__price-value',
+            priceLabel: classNames.priceLabel
+        })
+    }}
+{% endmacro %}

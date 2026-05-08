@@ -1,0 +1,49 @@
+{% macro text_variant_option(options) %}
+    {% from "@macros/input.twig" import input %}
+
+    {% set variantOption = options.option %}
+    {% set controlName = "option_#{variantOption.id}" %}
+
+    <text-variant-option
+        order="{{ variantOption.order }}"
+        option-id="{{ variantOption.id }}"
+        option-name="{{ controlName }}"
+        {% if variantOption.isRequired %}required="true"{% endif %}
+        validation-name-label="{{ variantOption.name }}"
+        type="text"
+        class="control">
+            <div class="control__label">
+                <label class="label {% if variantOption.isRequired %}label_required{% endif %}" for="{{ "option_#{ variantOption.id }" }}">
+                    {% if variantOption.isRequired %}
+                        <span class="label__asterisk" aria-hidden="true">*</span>
+                    {% endif %}
+
+                    {{ variantOption.name }}
+
+                    {% if options.hasPriceModification %}
+                        <h-hint tabindex="0">
+                            <span class="color-neutral-700">({{ options.formatPriceModification }})</span>
+
+                            <h-hint-content>
+                                {{ translate('Selecting this option changes the price') }}: ({{ options.formatPriceModification }})
+                            </h-hint-content>
+                        </h-hint>
+                    {% endif %}
+
+                    {% if not variantOption.isRequired %}<span class="label__optional">{{ translate('Optional') }}</span>{% endif %}
+                </label>
+            </div>
+
+            <div class="control__content">
+                <div class="control__element">
+                    {{ input({
+                        id: "option_#{ variantOption.id }",
+                        name: controlName,
+                        required: variantOption.isRequired
+                    }) }}
+                </div>
+            </div>
+
+            <control-errors></control-errors>
+    </text-variant-option>
+{% endmacro %}

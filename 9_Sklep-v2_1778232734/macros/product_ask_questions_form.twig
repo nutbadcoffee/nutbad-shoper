@@ -1,0 +1,50 @@
+{% macro product_ask_questions_form(options) %}
+    {% from "@macros/control_textarea.twig" import control_textarea %}
+    {% from "@macros/control_input.twig" import control_input %}
+
+    <div class="form__additional-info" aria-hidden="true">
+        <em>
+            {{ translate('Required fields are marked with') }} -
+            <span class="form__additional-info_secondary">*</span>
+        </em>
+    </div>
+
+    {{
+        control_input({
+            name: 'mail',
+            label: translate('Your e-mail address'),
+            id: "product-ask-questions-email-#{options.instanceId}",
+            controlValidators: {
+                required: true,
+                email: true
+            },
+            type: 'email'
+        })
+    }}
+
+    {{
+        control_textarea({
+            id: "product-ask-questions-question-#{options.instanceId}",
+            name: 'question',
+            label: translate('Your question'),
+            controlValidators: {
+                required: true
+            }
+        })
+    }}
+
+    {% if ObjectApi.getFeatureFlag("dev_storefront_form_honeypot").isEnabled %}
+        <input type="text" name="email_verify" aria-hidden="true" tabindex="-1" autocomplete="off" />
+    {% endif %}
+
+    <div class="grid__row grid__row_xs-hright mb-xs-4">
+        <div class="grid__col grid__col_xs-12">
+            <button
+                type="submit"
+                class="modal__btn btn btn_primary btn_full-width"
+            >
+                {{ translate('Send') }}
+            </button>
+        </div>
+    </div>
+{% endmacro %}

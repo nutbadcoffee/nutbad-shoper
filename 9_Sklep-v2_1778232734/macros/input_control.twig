@@ -1,0 +1,22 @@
+{% macro input_control(options) %}
+    <input
+        id="{{ options.id }}"
+        type="{{ options.type ?? "text" }}"
+        name="{{ options.name }}"
+        class="input__control {{ options.classNames|join(' ') }}"
+
+        {% if options.value is defined %}
+            value="{{ options.value }}"
+        {%  endif %}
+
+        {% if options.placeholder is defined %}
+            placeholder="{{ options.placeholder }}"
+        {% endif %}
+
+        {% if options.required %}aria-required="true"{% endif %}
+        {% if options.hidden %}hidden{% endif %}
+        {% if options.disabled %}disabled{% endif %}
+        {% if options.readonly %}readonly{% endif %}
+        {% if options.ariaLabel %}aria-label="{{ options.ariaLabel }}"{% endif %}
+    />
+{% endmacro %}

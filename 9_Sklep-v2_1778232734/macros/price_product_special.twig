@@ -1,0 +1,11 @@
+{% macro price_product_special(price, label = '')  %}
+    {% from "@macros/price_special.twig" import price_special %}
+
+    {{
+        price_special(price, label, {
+            price: 'price_l',
+            priceValue: 'price__value_bold js__special-offer-price-value',
+            iconSize: 'icon_l'
+        })
+    }}
+{% endmacro %}

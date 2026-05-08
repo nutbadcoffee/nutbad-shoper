@@ -1,0 +1,76 @@
+{% macro category_tile(category, options) %}
+    {% from "@macros/image.twig" import image %}
+
+    {% set image %}
+        <div class="category-tile__image-wrapper {{ options.namePosition == "under" ? "category-tile__image-wrapper_first" : "" }}">
+            {% if category.thumbnailImageUrl %}
+                {{ image(
+                    {
+                        img: {
+                            src: category.thumbnailImageUrl,
+                            id: "category-tile-image-#{category.id}-#{moduleInstance}",
+                            alt: "",
+                            class: "category-tile__image",
+                            decoding: "async",
+                            lazy: true
+                        },
+                        picture: {
+                            class: options.namePosition == "under" ? "image_first" : ""
+                        }
+                    }
+                )}}
+            {% endif %}
+        </div>
+    {% endset %}
+
+    {% set alignmentClass %}
+        {% if options.nameAlignment == "left" %}
+            align_left
+        {% elseif options.nameAlignment == "center" %}
+            align_center
+        {% elseif options.nameAlignment == "right" %}
+            align_right
+        {% endif %}
+    {% endset %}
+
+    {% set linkAriaLabel = translate("Subcategory %s", category.name) %}
+    {% if options.shouldDisplayNumberOfProducts == 1 %}
+        {% set linkAriaLabel = linkAriaLabel ~ ", " ~ translate("number of products: %d", category.productsInSubTree|length) %}
+    {% endif %}
+
+    {% set categoryLink %}
+        <a
+            class="category-tile__link link link_secondary link_no-underline {{ alignmentClass }}"
+            aria-label="{{ linkAriaLabel }}"
+            href="{{ category.url }}"
+        >
+            <span class="category-tile__title {% if options.shouldShortenLongNames %}category-tile__title_clamp{% endif %}">
+                {{ category.name }}
+            </span>
+
+            {% if options.shouldDisplayNumberOfProducts == 1 %}
+                <span class="category-tile__caption p_xs color_secondary" aria-hidden="true">
+                    {{ translate("Products") }}: {{ category.productsInSubTree|length }}
+                </span>
+            {% endif %}
+
+            {{ image }}
+        </a>
+    {% endset %}
+
+    {% set categoryHeaderWithLink %}
+        {% if options.hasParentHeading and options.levelHeader > 6 %}
+            <div role="heading" aria-level="{{ options.levelHeader }}" class="category-tile__header font_semibold">
+                {{ categoryLink }}
+            </div>
+        {% else %}
+            <h{{ options.levelHeader }} class="category-tile__header font_semibold">
+                {{ categoryLink }}
+            </h{{ options.levelHeader }}>
+        {% endif %}
+    {% endset %}
+
+    <div class="category-tile" show-more-item>
+        {{ categoryHeaderWithLink }}
+    </div>
+{% endmacro %}

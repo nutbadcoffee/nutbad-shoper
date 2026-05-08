@@ -1,0 +1,24 @@
+{% macro checkbox_content(options) %}
+    <div class="checkbox__content">
+        {% if options.label.isElement %}
+            {{ options.label.content|raw }}
+        {% else %}
+            <label
+                class="label {% if options.required %} label_required {% endif %}"
+                for="{{ options.id }}"
+            >
+                {% if options.required %}
+                    <span class="label__asterisk" aria-hidden="true">*</span>
+                {% endif %}
+
+                {{ options.label.content|raw }}
+            </label>
+        {% endif %}
+
+        {% if options.description %}
+            <div class="checkbox__description">
+                {{ options.description }}
+            </div>
+        {% endif %}
+    </div>
+{% endmacro %}

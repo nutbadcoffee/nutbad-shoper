@@ -1,0 +1,44 @@
+{% macro radio_box(options) %}
+    <div class="radio-box
+        {% if options.error %}radio-box_error{% endif %}
+        {% if options.disabled %}radio-box_disabled{% endif %}
+        {{ options.classNames|join(' ') }}
+        "
+    >
+        <input
+            type="radio"
+            id="{{ options.id }}"
+            name="{{ options.name }}"
+
+            {% if options.value is defined %}
+                value="{{ options.value }}"
+            {%  endif %}
+
+            class="radio-box__input"
+
+            {% if options.dataSet is defined %}
+                {% for key,value in options.dataSet %}
+                    {% if value is defined and value is not null %}
+                        {{ key }}="{{ value }}"
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+
+            {% if options.checked %}checked{% endif %}
+            {% if options.required %}required{% endif %}
+            {% if options.hidden %}hidden{% endif %}
+            {% if options.readonly %}readonly{% endif %}
+            {% if options.disabled and not options.clickable %}disabled{% endif %}/>
+
+        {% if options.hintContent %}
+            <h-hint tabindex="0">
+                <label class="radio-box__label" for="{{ options.id }}">{{ options.label }}</label>
+                <h-hint-content>
+                    {{ options.hintContent }}
+                </h-hint-content>
+            </h-hint>
+        {% else %}
+            <label class="radio-box__label" for="{{ options.id }}">{{ options.label }}</label>
+        {% endif %}
+    </div>
+{% endmacro %}

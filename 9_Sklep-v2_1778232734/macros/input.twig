@@ -1,0 +1,22 @@
+{% macro input(options) %}
+    {% from "@macros/input_control.twig" import input_control %}
+    {% from "@macros/input_icon.twig" import input_icon %}
+    {% from "@macros/input_unit.twig" import input_unit %}
+
+    {% set inputErrorClass = options.error ? 'input_error' : '' %}
+    {% set inputDisabledClass = options.disabled ? 'input_disabled' : '' %}
+    {% set additionalClasses = options.classList ? options.classList|join(' ') : '' %}
+    {% set inputClassNames = ['input', inputErrorClass, inputDisabledClass, additionalClasses] %}
+
+    {% set options = options|default({})|merge({ classNames: inputClassNames }) %}
+
+    {{ input_control(options, inputClassNames) }}
+
+    {% if options.iconName %}
+        {{ input_icon(options.iconName) }}
+    {% endif %}
+
+    {% if options.unit %}
+        {{ input_unit(options.unit) }}
+    {% endif %}
+{% endmacro %}

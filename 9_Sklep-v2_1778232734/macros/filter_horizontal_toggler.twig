@@ -1,0 +1,14 @@
+{% macro filter_horizontal_toggler(options) %}
+    {% from "@macros/icon.twig" import icon %}
+
+    <span class="btn btn_xs btn_outline">
+        <span class="filters-horizontal__filter-header font_normal{% if options.isActive %} filters-horizontal__filter-header_active{% endif %}">{{ options.name }}</span>
+
+        <span class="indicator indicator_static indicator_secondary ml-xs-1{% if not options.isActive %} visible-hidden{% endif %}" data-value="{{ options.activeFilterCount }}"></span>
+
+        {{ icon('icon-chevron-down', {
+            classNames: ['btn__icon', 'btn__icon_right'],
+            ariaHidden: 'true'
+        }) }}
+    </span>
+{% endmacro %}

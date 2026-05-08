@@ -1,0 +1,34 @@
+{% macro radio_control(options) %}
+    <div class="radio__control">
+        <input
+            type="radio"
+            id="{{ options.id }}"
+            name="{{ options.name }}"
+
+            {% if options.value is defined %}
+                value="{{ options.value }}"
+            {%  endif %}
+
+            class="radio__input"
+
+            {% if options.dataSet is defined %}
+                {% for key,value in options.dataSet %}
+                    {% if value is defined and value is not null %}
+                        {{ key }}="{{ value }}"
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+
+            aria-checked="{% if options.checked %}true{% else %}false{% endif %}"
+
+            {% if options.ariaLabel %}aria-label="{{ options.ariaLabel }}"{% endif %}
+
+            {% if options.checked %}checked{% endif %}
+            {% if options.required %}required{% endif %}
+            {% if options.hidden %}hidden{% endif %}
+            {% if options.readonly %}readonly{% endif %}
+            {% if options.disabled and not options.clickable %}disabled{% endif %}/>
+
+        <label class="radio__label" for="{{ options.id }}" aria-hidden="true"></label>
+    </div>
+{% endmacro %}

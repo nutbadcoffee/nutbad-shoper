@@ -1,0 +1,15 @@
+{% macro ribbon_group(ribbons, options = {}) %}
+    {% from "@macros/ribbon.twig" import ribbon %}
+
+    <div class="ribbon-group {% if options.position %}ribbon-group_{{options.position}}{% endif %}">
+        {% for ribbonObj in ribbons %}
+            {% if ribbonObj.options is defined %}
+                {% set ribbonOptions = { isRenderedInGroup: true}|merge(ribbonObj.options) %}
+            {% else %}
+                {% set ribbonOptions = { isRenderedInGroup: true } %}
+            {% endif %}
+
+            {{ ribbon(ribbonObj.text, ribbonOptions) }}
+        {% endfor %}
+    </div>
+{% endmacro %}

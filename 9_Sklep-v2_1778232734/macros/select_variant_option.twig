@@ -1,0 +1,102 @@
+{% macro select_variant_option(options) %}
+    {% set variantOption = options.option %}
+    {% set shouldInitallyHideVariantOption = options.stockOptionsOrder > 1 and not options.hasSelectedValuesByDefault %}
+    {% set isStockOption = variantOption.isStockOption %}
+
+    {% set controlName = "option_#{variantOption.id}" %}
+
+    <select-variant-option
+        {% if isStockOption %}
+            is-stock stock-order="{{ options.stockOptionsOrder }}"
+            {% if shouldInitallyHideVariantOption %}hidden{% endif %}
+        {% endif %}
+        order="{{ variantOption.order }}"
+        option-id="{{ variantOption.id }}"
+        option-name="{{ controlName }}"
+        {% if variantOption.isRequired %}required="true"{% endif %}
+        validation-name-label="{{ variantOption.name }}"
+        type="select"
+        class="control">
+            <div class="control__label">
+                <label class="label {% if variantOption.isRequired %}label_required{% endif %}" id="{{ controlName }}-label">
+                    {% if variantOption.isRequired %}
+                        <span class="label__asterisk" aria-hidden="true">*</span>
+                    {% endif %}
+
+                    {{ variantOption.name }}
+
+                    {% if not variantOption.isRequired %}<span class="label__optional">{{ translate('Optional') }}</span>{% endif %}
+                </label>
+            </div>
+
+            {% set selectTranslations = {
+                search: translate('Search'),
+                noResultsFor: translate('No results for'),
+                reset: translate('Reset'),
+                choose: translate('Choose')
+            } %}
+
+            <div class="control__content">
+                <div class="control__element">
+                    <h-select
+                        {% if variantOption.isRequired %}required{% endif %}
+                        class="select"
+                        control-id="option_{{ variantOption.id }}"
+                        control-name="{{ controlName }}"
+                        assistive-title-id="{{ controlName }}-label"
+                        translations="{{ selectTranslations|json_encode|e('html_attr') }}"
+                        no-deselect
+                        {% if ObjectApi.getFeatureFlag("dev_select_placeholder").isEnabled %}is-dev-select-placeholder-flag-enabled{% endif %}
+                    >
+                        <h-select-toggler class="select-toggler select-toggler_variant">
+                            <span class="select-toggler__placeholder" slot="placeholder">{{ translate('Select') }}</span>
+                        </h-select-toggler>
+
+                        {{ variantOption.values.setItemCountPerPage(variantOption.values.count) }}
+
+                        {% for value in variantOption.values %}
+                            {% set hasPriceModification = options.hasPriceModification and (value.isPriceModifier or value.isPercentagePriceModifier) %}
+
+                            {% set hasIncrisingPriceModification =  hasPriceModification and value.priceModification.grossValue > 0 or value.percentagePriceModification > 0  %}
+
+                            {% if value.isPriceModifier  %}
+                                {% set formatPriceModification = options.showGrossPrice ? value.priceModification.formatGross : value.priceModification.formatNet %}
+                            {% endif %}
+
+                            {% if value.isPercentagePriceModifier %}
+                                {% set formatPriceModification = value.formatPercentagePriceModification %}
+                            {% endif %}
+
+                            {% if hasPriceModification %}
+                                {% set formatPriceModification = hasIncrisingPriceModification ? "+#{formatPriceModification}" : formatPriceModification %}
+                            {% endif %}
+
+                            {% set isValueUnavailable = isStockOption and not value.isAvailable and options.moduleConfig.showStockVariantOptionUnavailability %}
+
+                            {% set isValueSelected = value.id in options.selectedOptionsValues %}
+
+                            <h-option
+                                data-user-value="{{ value.name }}"
+                                value="{{ value.id }}"
+                                class="select-option_no-wrap"
+                                {% if value.productImage %}data-option-value-product-image-url="{{  value.productImage.webpUrl }}"{% endif %}
+                                {% if isValueUnavailable %}data-option-value-unavailable disabled clickable{% endif %}
+                                {% if isValueSelected %}selected{% endif %}
+                                {% if hasPriceModification %}data-price-modifier="{{ formatPriceModification }}"{% endif %}
+                                id="{{ controlName }}-{{ loop.index }}"
+                                tabindex="0"
+                            >
+                                <h-option-content>
+                                    <span>{{ value.name }}</span>
+                                    {% if hasPriceModification %}<span class="select-option__additional-value">({{ formatPriceModification }})</span>{% endif %}
+                                    {% if isValueUnavailable %}<span class="select-option__additional-value">- {{ translate('Out of stock') }}</span>{% endif %}
+                                </h-option-content>
+                            </h-option>
+                        {% endfor %}    
+                    </h-select>
+                </div>
+            </div>
+
+            <control-errors></control-errors>
+    </select-variant-option>
+{% endmacro %}

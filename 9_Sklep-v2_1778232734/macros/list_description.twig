@@ -1,0 +1,7 @@
+{% macro list_description(description, options) %}
+    {% set shouldDisplayDescription = options.productList is defined ? options.productList.page == 1 : true %}
+
+    {% if description and shouldDisplayDescription %}
+        <div class="section-description {{ options.cssClasses }}">{{ description | raw }}</div>
+    {% endif %}
+{% endmacro %}

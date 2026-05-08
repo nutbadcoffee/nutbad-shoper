@@ -1,0 +1,20 @@
+{% macro language_and_currency_indicator(shopLanguage, shopCurrency, options) %}
+    {% from "@macros/separator.twig" import separator %}
+
+    <div
+        class="
+            language-and-currency__modal-opener
+            {% if options.isFlagPositionLeft %}language-and-currency__modal-opener_horizontal{% endif %}
+        "
+    >
+        {% if options.shouldDisplayFlag %}
+            <img src="/assets/img/flags/{{ shopLanguage.locale }}.png" alt="" class="language-and-currency__flag" />
+        {% endif %}
+
+        <div class="language-and-currency__label p_xs">
+            {{ shopLanguage.name }}
+            {{  options.isFlagPositionLeft ? separator({ horizontal: true, size: 's' }) : '/' }}
+            {{ shopCurrency.symbol|default(shopCurrency.shortName) }}
+        </div>
+    </div>
+{% endmacro %}

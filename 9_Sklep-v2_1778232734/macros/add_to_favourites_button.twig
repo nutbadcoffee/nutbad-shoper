@@ -1,0 +1,26 @@
+{% macro add_to_favourites_button(product) %}
+    {% from "@macros/icon.twig" import icon %}
+
+    <add-to-favourites
+        product-id="{{ product.id }}"
+        variant-id="{{ product.variant.id }}"
+        class="btn-icon btn-icon_outline"
+        lazy
+        aria-label="{{ translate('Add to wishlist') }} {{ product.name }}"
+    >
+        <div class="d-flex" slot="not-added">
+            {{ icon('icon-heart', {
+                classNames: ['btn__icon'],
+                ariaHidden: 'true'
+            }) }}
+        </div>
+        <div class="d-flex" slot="added" hidden>
+            {{
+                icon('icon-heart', {
+                    classNames: ['btn__icon', 'btn__icon_filled'],
+                    ariaHidden: 'true'
+                })
+            }}
+        </div>
+    </add-to-favourites>
+{% endmacro %}

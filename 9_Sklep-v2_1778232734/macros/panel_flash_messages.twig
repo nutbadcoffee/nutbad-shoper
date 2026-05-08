@@ -1,0 +1,16 @@
+{% macro panel_flash_messages() %}
+    {% for error in flash_messages.error %}
+        {% if data_error.user|length == 0 and data_error.comment|length == 0 %}
+            <span class="flash-message flash-message__error mb-xs-1">{{ translate(error.message) }}</span>
+        {% endif %}
+    {% endfor %}
+    {% for warning in flash_messages.warning %}
+        <span class="flash-message flash-message__warning mb-xs-1">{{ translate(warning.message) }}</span>
+    {% endfor %}
+    {% for info in flash_messages.info %}
+        <span class="flash-message flash-message__info mb-xs-1">{{ translate(info.message) }}</span>
+    {% endfor %}
+    {% for success in flash_messages.success %}
+        <span class="flash-message flash-message__success mb-xs-1">{{ translate(success.message) }}</span>
+    {% endfor %}
+{% endmacro %}

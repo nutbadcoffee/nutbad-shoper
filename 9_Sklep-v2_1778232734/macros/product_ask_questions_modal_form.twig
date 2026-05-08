@@ -1,0 +1,72 @@
+{% macro product_ask_questions_modal_form(product, options) %}
+    {% from "@macros/icon.twig" import icon %}
+    {% from "@macros/product_ask_questions_form.twig" import product_ask_questions_form %}
+    {% from "@macros/image.twig" import image %}
+
+    {% set hasImages = product.images|length > 0 %}
+    {% set featuredImage = product.featuredImage %}
+
+    <h-modal class="product-ask-questions__modal modal-wrapper_s" id="{{ options.modalName }}" hidden>
+        <h-modal-header class="product-ask-questions-modal__header">
+            <h2 class="h2 font_semibold modal__title">{{ translate('Ask about the product') }}</h2>
+
+            <h-modal-close aria-label="{{ translate('Close window') }}" class="btn btn_icon">
+                {{ icon('icon-x', {
+                    size: 'l',
+                    classNames: ['btn__icon']
+                }) }}
+            </h-modal-close>
+        </h-modal-header>
+
+        <h-modal-body>
+            <flash-messenger
+                class="flash-messenger control"
+                name="product-ask-questions-flash-messenger-{{ options.instanceId }}"
+            ></flash-messenger>
+
+            <div
+                class="
+                    product-ask-questions-modal__product
+                    {% if hasImages %} product-ask-questions-modal__product_with-image {% endif %}
+                "
+            >
+                {% if hasImages %}
+                    <div class="product-ask-questions-modal__product-image-wrapper">
+                        {{
+                            image({
+                                img: {
+                                    src: featuredImage.thumbnailUrl(options.imageSize, options.imageSize),
+                                    alt: "",
+                                    width: options.imageSize,
+                                    height: options.imageSize,
+                                    decoding: 'async',
+                                    loading: 'lazy'
+                                }
+                            }, [
+                                {
+                                    src: featuredImage.webpThumbnailUrl(options.imageSize, options.imageSize),
+                                    type:  'image/webp'
+                                }
+                            ])
+                        }}
+                    </div>
+                {% endif %}
+
+                <div class="product-ask-questions-modal__product-name">
+                    {{ product.name }}
+                </div>
+            </div>
+
+            <product-ask-questions
+                module-instance-id="{{ options.instanceId }}"
+                product-id="{{ product.id }}"
+            >
+                <div slot="form">
+                    {{ product_ask_questions_form({ instanceId: options.instanceId }) }}
+                </div>
+            </product-ask-questions>
+
+            <p class="product-ask-questions-modal__legal-notice">{{ options.legalNotice|raw }}</p>
+        </h-modal-body>
+    </h-modal>
+{% endmacro %}

@@ -1,0 +1,24 @@
+{% macro variant_option_label(options) %}
+    <label
+        class="label
+        {% if options.isRequired %}label_required{% endif %}"
+        {% if options.id %}for="{{ options.id }}"{% endif %}>
+            {% if options.isRequired %}
+                <span class="label__asterisk" aria-hidden="true">*</span>
+            {% endif %}
+
+            {{ options.name }}
+
+            {% if options.formatPriceModification %}
+                <h-hint tabindex="0">
+                    <span class="color-neutral-700">({{ options.formatPriceModification }})</span>
+
+                    <h-hint-content>
+                        {{ translate('Selecting this option changes the price') }}: ({{ options.formatPriceModification }})
+                    </h-hint-content>
+                </h-hint>
+            {% endif %}
+
+            {% if not options.isRequired %}<span class="label__optional">{{ translate('Optional') }}</span>{% endif %}
+    </label>
+{% endmacro %}

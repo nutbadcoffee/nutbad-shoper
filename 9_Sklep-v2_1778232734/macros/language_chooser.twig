@@ -1,0 +1,33 @@
+{% macro language_chooser(languages, options) %}
+    {% from "@macros/radio_box.twig" import radio_box %}
+
+    <fieldset class="radio-box-group">
+        <legend class="font_size-s">{{ translate('Store region and language') }}</legend>
+        
+        {% for language in languages.list %}
+            {% set label %}
+                <img
+                    src="/assets/img/flags/{{ language.locale }}.png"
+                    alt=""
+                    aria-hidden="true"
+                    class="language-and-currency__flag"
+                /> {{ language.region }} ({{ language.name }})
+            {% endset %}
+
+            {{
+                radio_box({
+                    id: "language-radio-box-#{options.instanceId}-#{language.id}",
+                    name: "language-and-currency-language-#{options.instanceId}",
+                    value: language.url,
+                    label,
+                    checked: language.locale == languages.current.locale,
+                    classNames: 'radio-box-group__radio-box',
+                    dataSet: {
+                        "data-locale": language.locale,
+                        "data-currency-code": language.currencyCode
+                    }
+                })
+            }}
+        {% endfor %}
+    </fieldset>
+{% endmacro %}

@@ -1,0 +1,46 @@
+{% macro control_textarea(options) %}
+    {% set textareaErrorClass = options.error ? 'textarea_error' : '' %}
+    {% set textareaDisabledClass = options.disabled ? 'textarea_disabled' : '' %}
+
+    {% set validators %}
+        {% for validatorName, validatorValue in options.controlValidators %}
+            {% if validatorValue %} {{ validatorName }} {% endif %}
+        {% endfor %}
+    {% endset %}
+
+    <control-connector class="control" {{ validators }}>
+        <h-control>
+            <h-control-label
+                class="
+                    control__label
+                    label
+                    {% if options.controlValidators.disabled %} label_disabled {% endif %}
+                    {% if options.controlValidators.required %} label_required {% endif %}
+                "
+            >
+                <label for="{{ options.id }}">
+                    {% if options.controlValidators.required %}
+                        <span class="label__asterisk" aria-hidden="true">*</span>
+                    {% endif %}
+
+                    {{ options.label }}
+                </label>
+            </h-control-label>
+
+            <h-control-content class="control">
+                <h-control-element class="control__element">
+                    <h-textarea
+                        controlId="{{ options.id }}"
+                        controlName="{{ options.name }}"
+                        class="{{ textareaErrorClass }} {{ textareaDisabledClass }} {{ options.classNames}}"
+                        {{ validators }}
+                    >
+                            <h-textarea-control placeholder="{{ options.placeholder }}"></h-textarea-control>
+                    </h-textarea>
+                </h-control-element>
+
+                <control-errors></control-errors>
+            </h-control-content>
+        </h-control>
+    </control-connector>
+{% endmacro %}

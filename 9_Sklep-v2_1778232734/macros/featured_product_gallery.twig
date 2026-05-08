@@ -1,0 +1,21 @@
+{% macro featured_product_gallery(options) %}
+    {% from "@macros/product_gallery.twig" import product_gallery %}
+
+    {% if options.productId %}
+        <div class="featured-product__gallery">
+            {{
+                product_gallery({
+                    instanceId: options.instanceId ?? options.moduleInstance,
+                    productId: options.productId,
+                    displayPhotoDescription: options.displayPhotoDescription,
+                    hasThumbnails: options.hasThumbnails,
+                    thumbnailsPosition: options.thumbnailsPosition,
+                    hasDesktopArrowsDisplayEnabled: options.hasDesktopArrowsDisplayEnabled,
+                    hasMobileArrowsDisplayEnabled: options.hasMobileArrowsDisplayEnabled,
+                    xlSize: options.xlSize,
+                    xsSize: options.xsSize
+                })
+            }}
+        </div>
+    {% endif %}
+{% endmacro %}
